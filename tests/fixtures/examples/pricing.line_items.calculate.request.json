@@ -1,0 +1,19 @@
+{
+  "hook": "pricing.line_items.calculate",
+  "version": 1,
+  "idempotency_key": "cart-8f3a-v12",
+  "request_id": "5f0c7c6e-7a0b-4b3e-9f5c-0d1e2f3a4b5c",
+  "sent_at": "2026-12-16T13:00:00Z",
+  "deadline_ms": 150,
+  "cart": {
+    "id": "8f3a",
+    "version": 12,
+    "currency": "EUR",
+    "sales_channel": "de",
+    "customer": { "id": "c-1024", "group": "b2b-gold" },
+    "line_items": [
+      { "id": "li-1", "sku": "SHOE-42", "quantity": 3, "unit_price": 8990 },
+      { "id": "li-2", "sku": "SOCK-01", "quantity": 10, "unit_price": 490 }
+    ]
+  }
+}

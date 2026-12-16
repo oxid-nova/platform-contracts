@@ -1,0 +1,14 @@
+query ProductPage($slug: String!, $currency: Currency!) {
+  product(slug: $slug) {
+    id
+    name
+    description
+    media { url alt }
+    variants {
+      sku
+      attributes { name value }
+      price(currency: $currency) { amount currency }
+      availability
+    }
+  }
+}

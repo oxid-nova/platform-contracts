@@ -1,0 +1,6 @@
+mutation AddToCart($cartId: ID!, $sku: String!, $qty: Int!) {
+  cartAddLineItem(cartId: $cartId, sku: $sku, quantity: $qty) {
+    cart { id totals { grandTotal { amount currency } } }
+    errors { code message field }
+  }
+}
