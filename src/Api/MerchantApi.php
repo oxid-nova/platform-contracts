@@ -162,7 +162,9 @@ final class MerchantApi
      */
     private function errors(mixed $body, string $schema): array
     {
-        $error = $this->validator()->validate(Helper::toJSON($body), self::BASE_URI . $schema)->error();
+        // A path with a parameter holds braces, which a URI must not hold as they are.
+        $uri = self::BASE_URI . str_replace(['{', '}'], ['%7B', '%7D'], $schema);
+        $error = $this->validator()->validate(Helper::toJSON($body), $uri)->error();
         if ($error === null) {
             return [];
         }
