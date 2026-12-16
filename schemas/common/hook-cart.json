@@ -49,7 +49,6 @@
             "type": "object"
           }
         },
-        "additionalProperties": false,
         "required": [
           "id",
           "sku",
@@ -101,11 +100,9 @@
           "type": "integer",
           "description": "Amount in the minor unit of the currency (for example, cents)."
         }
-      },
-      "additionalProperties": false
+      }
     }
   },
-  "additionalProperties": false,
   "required": [
     "id",
     "version",

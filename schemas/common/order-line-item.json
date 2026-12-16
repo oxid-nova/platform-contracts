@@ -30,7 +30,6 @@
       "description": "Amount in the minor unit of the currency (for example, cents)."
     }
   },
-  "additionalProperties": false,
   "required": [
     "id",
     "sku",

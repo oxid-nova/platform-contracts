@@ -49,7 +49,6 @@
               "type": "integer"
             }
           },
-          "additionalProperties": false,
           "required": [
             "created",
             "updated",
@@ -64,7 +63,6 @@
           "description": "REST resource that lists the changed keys (cursor pagination)."
         }
       },
-      "additionalProperties": false,
       "required": [
         "job_id",
         "entity",

@@ -27,7 +27,6 @@
           "type": "string"
         }
       },
-      "additionalProperties": false,
       "required": [
         "order_number",
         "previous_status",

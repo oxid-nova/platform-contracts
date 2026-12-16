@@ -21,7 +21,6 @@
           "$ref": "../common/order.json"
         }
       },
-      "additionalProperties": false,
       "required": [
         "order"
       ]

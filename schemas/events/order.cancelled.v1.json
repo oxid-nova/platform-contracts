@@ -31,7 +31,6 @@
           ]
         }
       },
-      "additionalProperties": false,
       "required": [
         "order_number",
         "reason"

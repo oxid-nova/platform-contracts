@@ -42,7 +42,6 @@
           "type": "string"
         }
       },
-      "additionalProperties": false,
       "required": [
         "plugin_id",
         "previous_state",

@@ -48,7 +48,6 @@
       "maxLength": 50
     }
   },
-  "additionalProperties": false,
   "required": [
     "last_name",
     "street",

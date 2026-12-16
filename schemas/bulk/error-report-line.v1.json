@@ -19,7 +19,6 @@
       "type": "string"
     }
   },
-  "additionalProperties": false,
   "required": [
     "line",
     "code",

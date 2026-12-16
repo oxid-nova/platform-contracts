@@ -21,7 +21,6 @@
           "$ref": "../common/customer-ref.json"
         }
       },
-      "additionalProperties": false,
       "required": [
         "customer"
       ]

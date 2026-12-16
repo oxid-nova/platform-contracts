@@ -33,7 +33,6 @@
           "type": "integer"
         }
       },
-      "additionalProperties": false,
       "required": [
         "sku",
         "warehouse",
