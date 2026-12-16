@@ -73,6 +73,16 @@ final class MerchantApi
     }
 
     /**
+     * @return list<string> each scope that an access token can hold
+     */
+    public function scopes(): array
+    {
+        $scopes = $this->node('/components/securitySchemes/oauth/flows/clientCredentials/scopes');
+
+        return array_map(strval(...), array_keys(get_object_vars($scopes)));
+    }
+
+    /**
      * @param mixed $body the decoded request body
      *
      * @return list<SchemaError> empty when the body agrees with the request schema of the operation
