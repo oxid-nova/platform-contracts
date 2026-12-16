@@ -18,7 +18,7 @@ final class ManifestTest extends TestCase
 
         self::assertIsArray($manifest);
         self::assertSame('oxid-nova/platform-contracts', $manifest['name'] ?? null);
-        self::assertSame('proprietary', $manifest['license'] ?? null);
+        self::assertSame('MIT', $manifest['license'] ?? null);
         self::assertSame(['php' => '^8.4'], array_intersect_key((array) ($manifest['require'] ?? []), ['php' => '']));
         self::assertArrayHasKey('oxid-nova/quality', (array) ($manifest['require-dev'] ?? []));
     }
