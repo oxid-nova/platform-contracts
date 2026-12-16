@@ -31,12 +31,12 @@ final class MerchantApiTest extends TestCase
     {
         $file = (string) file_get_contents(Contracts::root() . '/' . Contracts::OPENAPI);
 
-        self::assertCount(substr_count($file, 'operationId:'), MerchantApi::v1()->operations());
+        self::assertCount(substr_count($file, 'operationId:'), MerchantApi::version1()->operations());
     }
 
     public function testOperationWithoutSecurityNeedsNoCertificateAndNoToken(): void
     {
-        $health = MerchantApi::v1()->operation('getHealth');
+        $health = MerchantApi::version1()->operation('getHealth');
 
         self::assertSame(['GET', '/health'], [$health->method, $health->path]);
         self::assertFalse($health->needsClientCertificate);
@@ -46,7 +46,7 @@ final class MerchantApiTest extends TestCase
 
     public function testTokenOperationNeedsTheCertificateOnly(): void
     {
-        $token = MerchantApi::v1()->operation('createToken');
+        $token = MerchantApi::version1()->operation('createToken');
 
         self::assertSame(['POST', '/oauth/token'], [$token->method, $token->path]);
         self::assertTrue($token->needsClientCertificate);
@@ -55,7 +55,7 @@ final class MerchantApiTest extends TestCase
 
     public function testProtectedOperationNamesItsScopes(): void
     {
-        $register = MerchantApi::v1()->operation('registerPlugin');
+        $register = MerchantApi::version1()->operation('registerPlugin');
 
         self::assertTrue($register->needsClientCertificate);
         self::assertTrue($register->needsToken);
@@ -66,19 +66,19 @@ final class MerchantApiTest extends TestCase
     {
         $this->expectException(ContractMismatch::class);
 
-        MerchantApi::v1()->operation('noSuchOperation');
+        MerchantApi::version1()->operation('noSuchOperation');
     }
 
     public function testValidResponseHasNoErrors(): void
     {
         $health = ['status' => 'healthy', 'kernel_version' => '0.1.0', 'api_versions' => ['v1']];
 
-        self::assertSame([], MerchantApi::v1()->responseErrors('getHealth', 200, $health));
+        self::assertSame([], MerchantApi::version1()->responseErrors('getHealth', 200, $health));
     }
 
     public function testInvalidResponseNamesTheField(): void
     {
-        $errors = MerchantApi::v1()->responseErrors('getHealth', 200, ['status' => 'fine']);
+        $errors = MerchantApi::version1()->responseErrors('getHealth', 200, ['status' => 'fine']);
 
         self::assertContains('/status', array_map(static fn (SchemaError $error): string => $error->pointer, $errors));
     }
@@ -87,28 +87,32 @@ final class MerchantApiTest extends TestCase
     {
         $plugin = self::PLUGIN + ['id' => 'plg_1', 'state' => 'installed'];
 
-        self::assertSame([], MerchantApi::v1()->responseErrors('registerPlugin', 201, $plugin));
-        self::assertNotSame([], MerchantApi::v1()->responseErrors('registerPlugin', 201, ['state' => 'gone'] + $plugin));
+        $api = MerchantApi::version1();
+
+        self::assertSame([], $api->responseErrors('registerPlugin', 201, $plugin));
+        self::assertNotSame([], $api->responseErrors('registerPlugin', 201, ['state' => 'gone'] + $plugin));
     }
 
     public function testResponseThatPointsToTheSharedProblemResponseIsResolved(): void
     {
         $problem = ['type' => 'about:blank', 'title' => 'Unauthorized', 'status' => 401];
 
-        self::assertSame([], MerchantApi::v1()->responseErrors('createToken', 401, $problem));
-        self::assertNotSame([], MerchantApi::v1()->responseErrors('createToken', 401, ['status' => 'no']));
+        self::assertSame([], MerchantApi::version1()->responseErrors('createToken', 401, $problem));
+        self::assertNotSame([], MerchantApi::version1()->responseErrors('createToken', 401, ['status' => 'no']));
     }
 
     public function testStatusThatTheOperationDoesNotDeclareIsAMismatch(): void
     {
         $this->expectException(ContractMismatch::class);
 
-        MerchantApi::v1()->responseErrors('registerPlugin', 204, []);
+        MerchantApi::version1()->responseErrors('registerPlugin', 204, []);
     }
 
     public function testValidRequestHasNoErrors(): void
     {
-        self::assertSame([], MerchantApi::v1()->requestErrors('registerPlugin', 'application/json', self::PLUGIN));
+        $errors = MerchantApi::version1()->requestErrors('registerPlugin', 'application/json', self::PLUGIN);
+
+        self::assertSame([], $errors);
     }
 
     public function testRequestWithAHookThatTheManifestSchemaDoesNotKnowNamesTheField(): void
@@ -116,7 +120,7 @@ final class MerchantApiTest extends TestCase
         $plugin = self::PLUGIN;
         $plugin['manifest']['hooks'] = [['hook' => 'orders.invented@1', 'endpoint' => '/hooks/x']];
 
-        $errors = MerchantApi::v1()->requestErrors('registerPlugin', 'application/json', $plugin);
+        $errors = MerchantApi::version1()->requestErrors('registerPlugin', 'application/json', $plugin);
 
         self::assertContains(
             '/manifest/hooks/0/hook',
@@ -126,14 +130,16 @@ final class MerchantApiTest extends TestCase
 
     public function testRequestWithAnUnknownFieldIsRefused(): void
     {
-        $errors = MerchantApi::v1()->requestErrors('registerPlugin', 'application/json', self::PLUGIN + ['x' => 1]);
+        $plugin = self::PLUGIN + ['unknown_field' => 1];
+
+        $errors = MerchantApi::version1()->requestErrors('registerPlugin', 'application/json', $plugin);
 
         self::assertNotSame([], $errors);
     }
 
     public function testFormRequestIsCheckedAgainstItsOwnMediaType(): void
     {
-        $api = MerchantApi::v1();
+        $api = MerchantApi::version1();
         $form = ['grant_type' => 'client_credentials', 'client_id' => 'operator'];
 
         self::assertSame([], $api->requestErrors('createToken', 'application/x-www-form-urlencoded', $form));
@@ -147,7 +153,7 @@ final class MerchantApiTest extends TestCase
     {
         $problem = ['type' => 'about:blank', 'title' => 'Forbidden', 'status' => 403];
 
-        self::assertSame([], MerchantApi::v1()->problemErrors($problem));
-        self::assertNotSame([], MerchantApi::v1()->problemErrors(['title' => 7]));
+        self::assertSame([], MerchantApi::version1()->problemErrors($problem));
+        self::assertNotSame([], MerchantApi::version1()->problemErrors(['title' => 7]));
     }
 }
