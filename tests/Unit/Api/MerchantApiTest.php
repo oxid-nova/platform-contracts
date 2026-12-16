@@ -62,6 +62,15 @@ final class MerchantApiTest extends TestCase
         self::assertSame(['plugins:write'], $register->scopes);
     }
 
+    public function testScopesOfTheContractAreKnown(): void
+    {
+        $scopes = MerchantApi::version1()->scopes();
+
+        self::assertContains('plugins:read', $scopes);
+        self::assertContains('plugins:write', $scopes);
+        self::assertNotContains('plugins:invented', $scopes);
+    }
+
     public function testUnknownOperationIsAMismatch(): void
     {
         $this->expectException(ContractMismatch::class);
