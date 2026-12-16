@@ -632,11 +632,10 @@ components:
   schemas:
     Product:
       type: object
-      required: [sku, name, active]
+      required: [sku, name]
       properties:
         sku: { type: string }
         parent_sku: { type: [string, 'null'] }
-        active: { type: boolean }
         name: { $ref: '../schemas/common/localized-string.json' }
         description: { $ref: '../schemas/common/localized-string.json' }
         categories: { type: array, items: { type: string } }
