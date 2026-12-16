@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event payment.authorized@1",
+  "description": "Sent after a payment transaction changes to 'authorized'.",
+  "allOf": [
+    {
+      "$ref": "../common/event-envelope.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "payment.authorized"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "payment_id": {
+          "type": "string"
+        },
+        "order_number": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+        },
+        "status": {
+          "$ref": "../common/payment-status.json"
+        },
+        "amount": {
+          "$ref": "../common/money.json"
+        },
+        "provider_reference": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "payment_id",
+        "order_number",
+        "method",
+        "status",
+        "amount"
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

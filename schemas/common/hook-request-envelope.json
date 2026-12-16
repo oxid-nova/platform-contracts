@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook request envelope",
+  "description": "Common fields of each hook request. The request is signed with HMAC-SHA256 in the header X-Platform-Signature.",
+  "type": "object",
+  "properties": {
+    "hook": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z_]+)+$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deadline_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Time that the handler has to reply."
+    }
+  },
+  "required": [
+    "hook",
+    "version",
+    "idempotency_key",
+    "request_id",
+    "sent_at"
+  ]
+}

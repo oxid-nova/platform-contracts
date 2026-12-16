@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook pricing.shipping.rates@1 – request",
+  "description": "Provider. Timeout 300 ms. Fallback: configured shipping rates.",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "pricing.shipping.rates"
+    },
+    "version": {
+      "const": 1
+    },
+    "cart": {
+      "$ref": "../common/hook-cart.json"
+    }
+  },
+  "required": [
+    "cart"
+  ],
+  "unevaluatedProperties": false
+}

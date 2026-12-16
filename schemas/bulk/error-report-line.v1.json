@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "key": {
+      "type": "string"
+    },
+    "field": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "line",
+    "code",
+    "message"
+  ],
+  "title": "Bulk error report line"
+}

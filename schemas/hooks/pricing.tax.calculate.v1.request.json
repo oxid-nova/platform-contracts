@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook pricing.tax.calculate@1 – request",
+  "description": "Filter. Timeout 300 ms. Fallback: configured tax rules.",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "pricing.tax.calculate"
+    },
+    "version": {
+      "const": 1
+    },
+    "cart": {
+      "$ref": "../common/hook-cart.json"
+    }
+  },
+  "required": [
+    "cart"
+  ],
+  "unevaluatedProperties": false
+}

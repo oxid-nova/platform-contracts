@@ -13,8 +13,14 @@
         "php": "^8.4"
     },
     "require-dev": {
-        "oxid-nova/quality": "^1.0"
+        "opis/json-schema": "^2.6",
+        "oxid-nova/quality": "^1.0",
+        "symfony/yaml": "^8.2",
+        "webonyx/graphql-php": "^15.53"
     },
+    "bin": [
+        "bin/schema-compatibility"
+    ],
     "autoload": {
         "psr-4": {
             "OxidNova\\PlatformContracts\\": "src/"
@@ -32,6 +38,12 @@
         "dead-code": "pre-commit-check --gate=dead-code",
         "boundaries": "pre-commit-check --gate=boundaries",
         "test": "pre-commit-check --gate=unit --gate=integration"
+    },
+    "extra": {
+        "platform": {
+            "api": ["v1"],
+            "graphql": ["v1"]
+        }
     },
     "config": {
         "sort-packages": true

@@ -1,0 +1,6 @@
+{
+  "line_items": [
+    { "id": "li-1", "unit_price": 7990, "reason": "contract-price" },
+    { "id": "li-2", "unit_price": 490 }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Increments on each cart change."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "sales_channel": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "customer": {
+      "$ref": "./customer-ref.json"
+    },
+    "line_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unit_price": {
+            "type": "integer",
+            "description": "Amount in the minor unit of the currency (for example, cents)."
+          },
+          "attributes": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "quantity",
+          "unit_price"
+        ]
+      }
+    },
+    "voucher_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "billing_address": {
+      "$ref": "./address.json"
+    },
+    "shipping_address": {
+      "$ref": "./address.json"
+    },
+    "shipping_method": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "payment_method": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "subtotal": {
+          "type": "integer",
+          "description": "Amount in the minor unit of the currency (for example, cents)."
+        },
+        "discount": {
+          "type": "integer",
+          "description": "Amount in the minor unit of the currency (for example, cents)."
+        },
+        "shipping": {
+          "type": "integer",
+          "description": "Amount in the minor unit of the currency (for example, cents)."
+        },
+        "tax": {
+          "type": "integer",
+          "description": "Amount in the minor unit of the currency (for example, cents)."
+        },
+        "grand_total": {
+          "type": "integer",
+          "description": "Amount in the minor unit of the currency (for example, cents)."
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "currency",
+    "sales_channel",
+    "line_items"
+  ],
+  "title": "Cart (hook view)"
+}

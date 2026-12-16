@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook pricing.tax.calculate@1 – response",
+  "type": "object",
+  "properties": {
+    "line_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tax_amount": {
+            "type": "integer",
+            "description": "Amount in the minor unit of the currency (for example, cents)."
+          },
+          "tax_rate": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tax_amount"
+        ]
+      }
+    },
+    "shipping_tax_amount": {
+      "type": "integer",
+      "description": "Amount in the minor unit of the currency (for example, cents)."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "line_items",
+    "shipping_tax_amount"
+  ]
+}

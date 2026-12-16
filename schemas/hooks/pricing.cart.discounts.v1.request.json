@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook pricing.cart.discounts@1 – request",
+  "description": "Provider. Timeout 150 ms. Fallback: no additional discounts.",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "pricing.cart.discounts"
+    },
+    "version": {
+      "const": 1
+    },
+    "cart": {
+      "$ref": "../common/hook-cart.json"
+    }
+  },
+  "required": [
+    "cart"
+  ],
+  "unevaluatedProperties": false
+}

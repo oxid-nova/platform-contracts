@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "unit_amount": {
+      "type": "integer",
+      "description": "Amount in the minor unit of the currency (for example, cents)."
+    },
+    "tax_amount": {
+      "type": "integer",
+      "description": "Amount in the minor unit of the currency (for example, cents)."
+    },
+    "total_amount": {
+      "type": "integer",
+      "description": "Amount in the minor unit of the currency (for example, cents)."
+    }
+  },
+  "required": [
+    "id",
+    "sku",
+    "quantity",
+    "unit_amount",
+    "total_amount"
+  ],
+  "title": "Order line item"
+}

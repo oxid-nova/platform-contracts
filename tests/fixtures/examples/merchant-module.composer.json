@@ -1,0 +1,15 @@
+{
+  "name": "acme/erp-connector",
+  "type": "merchant-module",
+  "require": {
+    "php": "^8.4",
+    "vendor/merchant-sdk": "^1.0"
+  },
+  "extra": {
+    "platform": {
+      "api": "v1",
+      "events": ["order.created@1", "catalog.bulk_updated@1"],
+      "hooks": []
+    }
+  }
+}

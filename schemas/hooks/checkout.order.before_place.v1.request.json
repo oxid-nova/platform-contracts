@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook checkout.order.before_place@1 – request",
+  "description": "Validator. Timeout 300 ms. Failure mode configurable (default: open, order marked 'not verified').",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "checkout.order.before_place"
+    },
+    "version": {
+      "const": 1
+    },
+    "order": {
+      "$ref": "../common/order.json"
+    }
+  },
+  "required": [
+    "order"
+  ],
+  "unevaluatedProperties": false
+}

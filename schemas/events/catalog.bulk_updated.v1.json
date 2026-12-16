@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event catalog.bulk_updated@1",
+  "description": "Sent one time after a bulk import job is merged. Item events are not sent for bulk changes.",
+  "allOf": [
+    {
+      "$ref": "../common/event-envelope.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "catalog.bulk_updated"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "string",
+          "enum": [
+            "products",
+            "prices",
+            "stock",
+            "customers",
+            "addresses"
+          ]
+        },
+        "counts": {
+          "type": "object",
+          "properties": {
+            "created": {
+              "type": "integer"
+            },
+            "updated": {
+              "type": "integer"
+            },
+            "deleted": {
+              "type": "integer"
+            },
+            "unchanged": {
+              "type": "integer"
+            },
+            "failed": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "created",
+            "updated",
+            "deleted",
+            "unchanged",
+            "failed"
+          ]
+        },
+        "changed_ids_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "REST resource that lists the changed keys (cursor pagination)."
+        }
+      },
+      "required": [
+        "job_id",
+        "entity",
+        "counts",
+        "changed_ids_url"
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

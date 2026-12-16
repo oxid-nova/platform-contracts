@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook checkout.payment.methods@1 – request",
+  "description": "Filter. Returns a subset of the given payment methods. Timeout 200 ms. Fallback: all configured methods.",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "checkout.payment.methods"
+    },
+    "version": {
+      "const": 1
+    },
+    "cart": {
+      "$ref": "../common/hook-cart.json"
+    },
+    "payment_methods": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+      }
+    }
+  },
+  "required": [
+    "cart",
+    "payment_methods"
+  ],
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,28 @@
+#!/usr/bin/env php
+<?php
+
+// The JSON Schema compatibility check of this package.
+//
+//   php bin/schema-compatibility <released-directory> <current-directory>
+//
+// It compares each schema file of the last release with the file of the same path, prints one line
+// for each violation and ends with exit code 1 when it found one.
+
+declare(strict_types=1);
+
+use OxidNova\PlatformContracts\Compatibility\DirectoryComparison;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+if ($argc !== 3 || !is_dir($argv[1]) || !is_dir($argv[2])) {
+    fwrite(STDERR, "Usage: schema-compatibility <released-directory> <current-directory>\n");
+    exit(2);
+}
+
+$violations = DirectoryComparison::ofSchemas()->compare(rtrim($argv[1], '/'), rtrim($argv[2], '/'));
+foreach ($violations as $violation) {
+    echo $violation, "\n";
+}
+echo count($violations) === 0 ? "JSON Schemas: compatible with the release.\n" : "JSON Schemas: NOT compatible.\n";
+
+exit(count($violations) === 0 ? 0 : 1);
