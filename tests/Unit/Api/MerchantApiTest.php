@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OxidNova\PlatformContracts\Tests\Unit\Api;
+
+use OxidNova\PlatformContracts\Api\ContractMismatch;
+use OxidNova\PlatformContracts\Api\MerchantApi;
+use OxidNova\PlatformContracts\Api\SchemaError;
+use OxidNova\PlatformContracts\Tests\Support\Contracts;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The reader of the OpenAPI file that the kernel and the tests of other packages use.
+ */
+final class MerchantApiTest extends TestCase
+{
+    private const array PLUGIN = [
+        'name' => 'acme/erp-connector',
+        'version' => '1.2.0',
+        'base_url' => 'https://merchant.internal:8443',
+        'manifest' => [
+            'api' => 'v1',
+            'scopes' => ['orders:read'],
+            'events' => ['order.placed@1'],
+            'hooks' => [['hook' => 'pricing.line_items.calculate@1', 'endpoint' => '/hooks/pricing']],
+        ],
+    ];
+
+    public function testEachOperationOfTheFileIsKnown(): void
+    {
+        $file = (string) file_get_contents(Contracts::root() . '/' . Contracts::OPENAPI);
+
+        self::assertCount(substr_count($file, 'operationId:'), MerchantApi::v1()->operations());
+    }
+
+    public function testOperationWithoutSecurityNeedsNoCertificateAndNoToken(): void
+    {
+        $health = MerchantApi::v1()->operation('getHealth');
+
+        self::assertSame(['GET', '/health'], [$health->method, $health->path]);
+        self::assertFalse($health->needsClientCertificate);
+        self::assertFalse($health->needsToken);
+        self::assertSame([], $health->scopes);
+    }
+
+    public function testTokenOperationNeedsTheCertificateOnly(): void
+    {
+        $token = MerchantApi::v1()->operation('createToken');
+
+        self::assertSame(['POST', '/oauth/token'], [$token->method, $token->path]);
+        self::assertTrue($token->needsClientCertificate);
+        self::assertFalse($token->needsToken);
+    }
+
+    public function testProtectedOperationNamesItsScopes(): void
+    {
+        $register = MerchantApi::v1()->operation('registerPlugin');
+
+        self::assertTrue($register->needsClientCertificate);
+        self::assertTrue($register->needsToken);
+        self::assertSame(['plugins:write'], $register->scopes);
+    }
+
+    public function testUnknownOperationIsAMismatch(): void
+    {
+        $this->expectException(ContractMismatch::class);
+
+        MerchantApi::v1()->operation('noSuchOperation');
+    }
+
+    public function testValidResponseHasNoErrors(): void
+    {
+        $health = ['status' => 'healthy', 'kernel_version' => '0.1.0', 'api_versions' => ['v1']];
+
+        self::assertSame([], MerchantApi::v1()->responseErrors('getHealth', 200, $health));
+    }
+
+    public function testInvalidResponseNamesTheField(): void
+    {
+        $errors = MerchantApi::v1()->responseErrors('getHealth', 200, ['status' => 'fine']);
+
+        self::assertContains('/status', array_map(static fn (SchemaError $error): string => $error->pointer, $errors));
+    }
+
+    public function testResponseSchemaThatPointsToAComponentAndToASchemaFileIsResolved(): void
+    {
+        $plugin = self::PLUGIN + ['id' => 'plg_1', 'state' => 'installed'];
+
+        self::assertSame([], MerchantApi::v1()->responseErrors('registerPlugin', 201, $plugin));
+        self::assertNotSame([], MerchantApi::v1()->responseErrors('registerPlugin', 201, ['state' => 'gone'] + $plugin));
+    }
+
+    public function testResponseThatPointsToTheSharedProblemResponseIsResolved(): void
+    {
+        $problem = ['type' => 'about:blank', 'title' => 'Unauthorized', 'status' => 401];
+
+        self::assertSame([], MerchantApi::v1()->responseErrors('createToken', 401, $problem));
+        self::assertNotSame([], MerchantApi::v1()->responseErrors('createToken', 401, ['status' => 'no']));
+    }
+
+    public function testStatusThatTheOperationDoesNotDeclareIsAMismatch(): void
+    {
+        $this->expectException(ContractMismatch::class);
+
+        MerchantApi::v1()->responseErrors('registerPlugin', 204, []);
+    }
+
+    public function testValidRequestHasNoErrors(): void
+    {
+        self::assertSame([], MerchantApi::v1()->requestErrors('registerPlugin', 'application/json', self::PLUGIN));
+    }
+
+    public function testRequestWithAHookThatTheManifestSchemaDoesNotKnowNamesTheField(): void
+    {
+        $plugin = self::PLUGIN;
+        $plugin['manifest']['hooks'] = [['hook' => 'orders.invented@1', 'endpoint' => '/hooks/x']];
+
+        $errors = MerchantApi::v1()->requestErrors('registerPlugin', 'application/json', $plugin);
+
+        self::assertContains(
+            '/manifest/hooks/0/hook',
+            array_map(static fn (SchemaError $error): string => $error->pointer, $errors),
+        );
+    }
+
+    public function testRequestWithAnUnknownFieldIsRefused(): void
+    {
+        $errors = MerchantApi::v1()->requestErrors('registerPlugin', 'application/json', self::PLUGIN + ['x' => 1]);
+
+        self::assertNotSame([], $errors);
+    }
+
+    public function testFormRequestIsCheckedAgainstItsOwnMediaType(): void
+    {
+        $api = MerchantApi::v1();
+        $form = ['grant_type' => 'client_credentials', 'client_id' => 'operator'];
+
+        self::assertSame([], $api->requestErrors('createToken', 'application/x-www-form-urlencoded', $form));
+        self::assertNotSame(
+            [],
+            $api->requestErrors('createToken', 'application/x-www-form-urlencoded', ['grant_type' => 'password']),
+        );
+    }
+
+    public function testProblemDetailsAreCheckedAgainstTheSharedErrorSchema(): void
+    {
+        $problem = ['type' => 'about:blank', 'title' => 'Forbidden', 'status' => 403];
+
+        self::assertSame([], MerchantApi::v1()->problemErrors($problem));
+        self::assertNotSame([], MerchantApi::v1()->problemErrors(['title' => 7]));
+    }
+}
