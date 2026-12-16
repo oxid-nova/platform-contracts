@@ -32,4 +32,35 @@ Docker is the only tool that the host needs.
                                           # boundaries, gitleaks, unit, integration
 ```
 
+## Compatibility with the last release
+
+```sh
+./bin/contracts-breaking.sh               # compare with the newest release tag; ends with "Status: NO BREAKING CHANGE"
+./bin/contracts-breaking.sh 1.0.0         # compare with the given tag
+```
+
+CI runs the same script in the job `contracts-breaking`. It uses three tools:
+
+| Contract | Tool | What fails |
+| -------- | ---- | ---------- |
+| `openapi/*.yaml` | `oasdiff breaking --fail-on WARN` | Each error and warning of oasdiff, and a removed optional response property (`config/oasdiff-levels.txt`) |
+| `graphql/*.graphql` | `graphql-inspector diff` | Each breaking change |
+| `schemas/**/*.json` | `bin/schema-compatibility` (`src/Compatibility`) | See the rules below |
+
+Rules of the JSON Schema check. Each one is a class in `src/Compatibility/Rule`:
+
+| Rule | A released schema file fails when |
+| ---- | --------------------------------- |
+| `file-removed` | the file is missing |
+| `property-removed` | a property is no longer in `properties` |
+| `required-added` | `required` has a new name |
+| `type-narrowed` | a type is no longer accepted, or a free value gets a type |
+| `enum-value-removed` | a value is no longer in `enum` |
+| `constraint-tightened` | a limit, `pattern`, `format`, `const`, `enum` or a closing keyword such as `additionalProperties` is new or tighter |
+| `structure-changed` | a `$ref`, a condition (`not`, `if`) or the number of alternatives (`anyOf`, `oneOf`, `allOf`) changed: the check cannot prove that such a change is compatible |
+
+The check accepts a new file, a new optional property, a higher limit, a new enumeration value, and each change
+of `title`, `description` and other annotations. It does not know if a schema is for data that the platform
+sends or for data that it receives, so it does not report a required property that became optional.
+
 The engineering rules are in `docs/_engeneering_requirements.md` of the repository `oxid-nova/docs`.

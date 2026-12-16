@@ -1,0 +1,44 @@
+#!/usr/bin/env sh
+# Compares the contract files with the last release and fails on a breaking change (hard rule: no breaking
+# change in a released contract version; a breaking change is a new version file).
+#
+#   bin/contracts-breaking            compare with the newest release tag that the current commit contains
+#   bin/contracts-breaking 1.0.0      compare with the given tag
+#
+# It runs inside the tools image (bin/contracts-breaking.sh), which holds oasdiff and graphql-inspector.
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+RELEASE="${1:-$(git describe --tags --abbrev=0 --match '[0-9]*' 2>/dev/null || true)}"
+if [ -z "$RELEASE" ]; then
+    echo "No release tag exists. A contract that was never released cannot break."
+    echo "Status: NO BREAKING CHANGE"
+    exit 0
+fi
+
+RELEASED="$(mktemp -d)"
+trap 'rm -rf "$RELEASED"' EXIT
+git archive "$RELEASE" openapi graphql schemas | tar -x -C "$RELEASED"
+echo "Comparing with release $RELEASE"
+
+failed=""
+for released in "$RELEASED"/openapi/*.yaml "$RELEASED"/graphql/*.graphql; do
+    current="${released#"$RELEASED"/}"
+    if [ ! -f "$current" ]; then
+        echo "$current: file-removed: The released file is missing."
+        failed="$failed $current"
+        continue
+    fi
+    case "$current" in
+        *.yaml) oasdiff breaking --fail-on WARN --severity-levels config/oasdiff-levels.txt "$released" "$current" || failed="$failed $current" ;;
+        *) graphql-inspector diff "$released" "$current" || failed="$failed $current" ;;
+    esac
+done
+php bin/schema-compatibility "$RELEASED/schemas" schemas || failed="$failed schemas"
+
+if [ -n "$failed" ]; then
+    echo "Status: BREAKING CHANGE (in:$failed)"
+    exit 1
+fi
+echo "Status: NO BREAKING CHANGE"
