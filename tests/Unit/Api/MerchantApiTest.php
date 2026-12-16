@@ -102,6 +102,15 @@ final class MerchantApiTest extends TestCase
         self::assertNotSame([], $api->responseErrors('registerPlugin', 201, ['state' => 'gone'] + $plugin));
     }
 
+    public function testOperationWithAPathParameterIsChecked(): void
+    {
+        $api = MerchantApi::version1();
+        $plugin = self::PLUGIN + ['id' => 'plg_1', 'state' => 'installed'];
+
+        self::assertSame([], $api->responseErrors('getPlugin', 200, $plugin));
+        self::assertNotSame([], $api->responseErrors('getPlugin', 200, ['id' => 7]));
+    }
+
     public function testResponseThatPointsToTheSharedProblemResponseIsResolved(): void
     {
         $problem = ['type' => 'about:blank', 'title' => 'Unauthorized', 'status' => 401];
