@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook checkout.payment.start@1 – request",
+  "description": "Provider. Timeout 2000 ms. Failure mode: always closed. Fallback: cancel order, release stock.",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "checkout.payment.start"
+    },
+    "version": {
+      "const": 1
+    },
+    "payment_id": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "amount": {
+      "$ref": "../common/money.json"
+    },
+    "order": {
+      "$ref": "../common/order.json"
+    },
+    "return_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "cancel_url": {
+      "type": "string",
+      "format": "uri"
+    }
+  },
+  "required": [
+    "payment_id",
+    "method",
+    "amount",
+    "order",
+    "return_url",
+    "cancel_url"
+  ],
+  "unevaluatedProperties": false
+}

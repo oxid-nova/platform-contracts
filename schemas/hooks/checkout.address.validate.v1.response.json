@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook checkout.address.validate@1 – response",
+  "type": "object",
+  "properties": {
+    "accepted": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "$ref": "../common/field-error.json"
+      }
+    },
+    "corrected_address": {
+      "$ref": "../common/address.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "accepted"
+  ]
+}

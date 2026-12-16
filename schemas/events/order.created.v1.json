@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event order.created@1",
+  "description": "Sent after an order is saved.",
+  "allOf": [
+    {
+      "$ref": "../common/event-envelope.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "order.created"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "order": {
+          "$ref": "../common/order.json"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "order"
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

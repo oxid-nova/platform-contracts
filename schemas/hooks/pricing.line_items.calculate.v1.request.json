@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook pricing.line_items.calculate@1 – request",
+  "description": "Filter. Called one time for each cart change with all line items. Timeout 150 ms. Fallback: price list price.",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "pricing.line_items.calculate"
+    },
+    "version": {
+      "const": 1
+    },
+    "cart": {
+      "$ref": "../common/hook-cart.json"
+    }
+  },
+  "required": [
+    "cart"
+  ],
+  "unevaluatedProperties": false
+}

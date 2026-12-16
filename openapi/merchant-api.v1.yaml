@@ -1,0 +1,734 @@
+openapi: 3.1.0
+info:
+  title: Platform Merchant API
+  version: 1.0.0
+  summary: Public REST API v1 for merchant applications, plugins and connectors.
+  description: |
+    Contract for tier 3 (merchant application) to tier 1 (kernel).
+    - The schema of v1 is frozen. Only additive changes are permitted.
+    - All amounts are integers in the minor unit of the currency.
+    - All POST requests that change data accept the header `Idempotency-Key`.
+    - Lists use cursor pagination (`cursor`, `limit`, `next_cursor`).
+    - A deprecated version returns the headers `Deprecation` and `Sunset`.
+    - Transport: mutual TLS on the private network. Authorization: OAuth 2.0 client credentials with scopes.
+servers:
+  - url: https://platform.internal/v1
+    description: Platform runtime on the private network (no public IP).
+
+security:
+  - mTLS: []
+    oauth: []
+
+tags:
+  - name: auth
+  - name: catalog
+  - name: customers
+  - name: orders
+  - name: payments
+  - name: bulk
+  - name: plugins
+  - name: system
+
+paths:
+  /oauth/token:
+    post:
+      tags: [auth]
+      operationId: createToken
+      summary: Get an access token (client credentials).
+      security:
+        - mTLS: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, client_id]
+              properties:
+                grant_type: { const: client_credentials }
+                client_id: { type: string }
+                scope: { type: string, description: Space-separated scopes. }
+      responses:
+        '200':
+          description: Token issued.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, expires_in]
+                properties:
+                  access_token: { type: string }
+                  token_type: { const: Bearer }
+                  expires_in: { type: integer }
+                  scope: { type: string }
+        '401': { $ref: '#/components/responses/Problem' }
+
+  /products:
+    get:
+      tags: [catalog]
+      operationId: listProducts
+      summary: List products (cursor pagination, filter by update time or category).
+      security: [{ mTLS: [], oauth: ['catalog:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - { name: updated_since, in: query, schema: { type: string, format: date-time } }
+        - { name: category, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Page of products.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        default: { $ref: '#/components/responses/Problem' }
+
+  /products/{sku}:
+    get:
+      tags: [catalog]
+      operationId: getProduct
+      summary: Get one product by SKU.
+      security: [{ mTLS: [], oauth: ['catalog:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/Sku'
+      responses:
+        '200':
+          description: Product.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /categories:
+    get:
+      tags: [catalog]
+      operationId: listCategories
+      summary: List categories.
+      security: [{ mTLS: [], oauth: ['catalog:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of categories.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Category' }
+                  next_cursor: { type: [string, 'null'] }
+
+  /customers/{customerId}:
+    get:
+      tags: [customers]
+      operationId: getCustomer
+      summary: Get one customer.
+      security: [{ mTLS: [], oauth: ['customers:read'] }]
+      parameters:
+        - { name: customerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Customer.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /orders:
+    get:
+      tags: [orders]
+      operationId: listOrders
+      summary: List orders (cursor pagination, filter by status or creation time).
+      security: [{ mTLS: [], oauth: ['orders:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - { name: status, in: query, schema: { type: string } }
+        - { name: created_since, in: query, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Page of orders.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '../schemas/common/order.json' }
+                  next_cursor: { type: [string, 'null'] }
+
+  /orders/{orderNumber}:
+    get:
+      tags: [orders]
+      operationId: getOrder
+      summary: Get one order.
+      security: [{ mTLS: [], oauth: ['orders:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/OrderNumber'
+      responses:
+        '200':
+          description: Order.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/common/order.json' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /orders/{orderNumber}/status:
+    post:
+      tags: [orders]
+      operationId: changeOrderStatus
+      summary: Change the order status (for example, shipped). The platform validates the state change.
+      security: [{ mTLS: [], oauth: ['orders:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/OrderNumber'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [shipped, closed, cancelled] }
+                tracking:
+                  type: object
+                  properties:
+                    carrier: { type: string }
+                    number: { type: string }
+                    url: { type: string, format: uri }
+      responses:
+        '200':
+          description: Status changed.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/common/order.json' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /payments/{paymentId}:
+    get:
+      tags: [payments]
+      operationId: getPayment
+      summary: Get a payment transaction with its operations.
+      security: [{ mTLS: [], oauth: ['payments:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      responses:
+        '200':
+          description: Payment transaction.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /payments/{paymentId}/transactions:
+    post:
+      tags: [payments]
+      operationId: reportPaymentStatus
+      summary: Report an asynchronous status change from a provider module (section 7.5.5).
+      description: |
+        Only the provider module that owns the payment method can call this endpoint.
+        The payment module rejects state changes that are not permitted (HTTP 409).
+      security: [{ mTLS: [], oauth: ['payments:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentStatusReport' }
+      responses:
+        '200':
+          description: State changed (or same report received again).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+
+  /payments/{paymentId}/capture:
+    post:
+      tags: [payments]
+      operationId: capturePayment
+      summary: Request a capture. The platform calls the hook payment.capture@1 of the provider module.
+      security: [{ mTLS: [], oauth: ['payments:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                amount: { $ref: '../schemas/common/money.json' }
+      responses:
+        '200':
+          description: Capture result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+
+  /payments/{paymentId}/void:
+    post:
+      tags: [payments]
+      operationId: voidPayment
+      summary: Request a void. The platform calls the hook payment.void@1 of the provider module.
+      security: [{ mTLS: [], oauth: ['payments:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Void result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+
+  /payments/{paymentId}/refund:
+    post:
+      tags: [payments]
+      operationId: refundPayment
+      summary: Request a refund. The platform calls the hook payment.refund@1 of the provider module.
+      security: [{ mTLS: [], oauth: ['payments:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              additionalProperties: false
+              properties:
+                amount: { $ref: '../schemas/common/money.json' }
+                reason: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          description: Refund result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+
+  /bulk/{entity}/jobs:
+    post:
+      tags: [bulk]
+      operationId: createImportJob
+      summary: Create an asynchronous import job (section 10.4).
+      security: [{ mTLS: [], oauth: ['bulk:write'] }]
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema: { type: string, enum: [products, prices, stock, customers, addresses] }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, schema, format]
+              properties:
+                file: { type: string, contentMediaType: application/octet-stream }
+                schema: { type: string, pattern: '^[a-z]+@[0-9]+$', examples: ['products@1'] }
+                format: { type: string, enum: [ndjson, csv] }
+                max_errors: { type: string, examples: ['100', '1%'] }
+          application/json:
+            schema:
+              type: object
+              required: [source_url, schema, format]
+              additionalProperties: false
+              properties:
+                source_url: { type: string, format: uri, description: Signed URL of the file in object storage. }
+                schema: { type: string, pattern: '^[a-z]+@[0-9]+$' }
+                format: { type: string, enum: [ndjson, csv] }
+                max_errors: { type: string }
+      responses:
+        '202':
+          description: Job accepted.
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '../schemas/bulk/job.v1.json' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+
+  /bulk/{entity}/exports:
+    post:
+      tags: [bulk]
+      operationId: createExportJob
+      summary: Create an asynchronous export job.
+      security: [{ mTLS: [], oauth: ['bulk:read'] }]
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema: { type: string, enum: [products, prices, stock, customers, orders] }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                format: { type: string, enum: [ndjson, csv], default: ndjson }
+                updated_since: { type: string, format: date-time }
+      responses:
+        '202':
+          description: Export job accepted.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/bulk/job.v1.json' }
+
+  /bulk/jobs/{jobId}:
+    get:
+      tags: [bulk]
+      operationId: getJob
+      summary: Get the status and counts of a bulk job.
+      security: [{ mTLS: [], oauth: ['bulk:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Job status.
+          content:
+            application/json:
+              schema: { $ref: '../schemas/bulk/job.v1.json' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /bulk/jobs/{jobId}/errors:
+    get:
+      tags: [bulk]
+      operationId: getJobErrors
+      summary: Get the error report of a bulk job (NDJSON).
+      security: [{ mTLS: [], oauth: ['bulk:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Error report, one JSON object for each line.
+          content:
+            application/x-ndjson:
+              schema: { $ref: '../schemas/bulk/error-report-line.v1.json' }
+
+  /bulk/jobs/{jobId}/changed-ids:
+    get:
+      tags: [bulk]
+      operationId: getJobChangedIds
+      summary: Keys of the records that the job changed (used after catalog.bulk_updated).
+      security: [{ mTLS: [], oauth: ['bulk:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of changed keys.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [key, op]
+                      properties:
+                        key: { type: string }
+                        op: { type: string, enum: [created, updated, deleted] }
+                  next_cursor: { type: [string, 'null'] }
+
+  /plugins:
+    get:
+      tags: [plugins]
+      operationId: listPlugins
+      summary: List registered plugins and their state.
+      security: [{ mTLS: [], oauth: ['plugins:read'] }]
+      responses:
+        '200':
+          description: Registered plugins.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Plugin' }
+    post:
+      tags: [plugins]
+      operationId: registerPlugin
+      summary: Register (install) a plugin. State after this call is "installed".
+      security: [{ mTLS: [], oauth: ['plugins:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, version, base_url, manifest]
+              additionalProperties: false
+              properties:
+                name: { type: string, examples: ['acme/erp-connector'] }
+                version: { type: string }
+                base_url: { type: string, format: uri, description: Private URL of the merchant application for hooks. }
+                manifest: { $ref: '../schemas/plugin/manifest.v1.json' }
+      responses:
+        '201':
+          description: Plugin registered.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plugin' }
+        '422': { $ref: '#/components/responses/Problem' }
+
+  /plugins/{pluginId}:
+    get:
+      tags: [plugins]
+      operationId: getPlugin
+      summary: Get one plugin.
+      security: [{ mTLS: [], oauth: ['plugins:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/PluginId'
+      responses:
+        '200':
+          description: Plugin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plugin' }
+    delete:
+      tags: [plugins]
+      operationId: uninstallPlugin
+      summary: Uninstall. Revokes certificate and tokens. Refused (409) if the plugin is the only handler of a closed hook.
+      security: [{ mTLS: [], oauth: ['plugins:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/PluginId'
+      responses:
+        '204': { description: Uninstalled. }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /plugins/{pluginId}/enable:
+    post:
+      tags: [plugins]
+      operationId: enablePlugin
+      summary: Enable a plugin on the live system.
+      security: [{ mTLS: [], oauth: ['plugins:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/PluginId'
+      responses:
+        '200':
+          description: Enabled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plugin' }
+
+  /plugins/{pluginId}/disable:
+    post:
+      tags: [plugins]
+      operationId: disablePlugin
+      summary: Disable a plugin on the live system.
+      security: [{ mTLS: [], oauth: ['plugins:write'] }]
+      parameters:
+        - $ref: '#/components/parameters/PluginId'
+      responses:
+        '200':
+          description: Disabled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plugin' }
+
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Health status, versions and queue metrics (no authentication, private network only).
+      security: []
+      responses:
+        '200':
+          description: Health and queue metrics.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [healthy, degraded, unhealthy] }
+                  kernel_version: { type: string }
+                  domain_version: { type: string }
+                  api_versions: { type: array, items: { type: string } }
+                  queue:
+                    type: object
+                    properties:
+                      transport: { type: string, enum: [doctrine, amqp] }
+                      lag_seconds: { type: number }
+                      rate_per_minute: { type: number }
+
+components:
+  securitySchemes:
+    mTLS:
+      type: mutualTLS
+      description: Client certificate of the merchant application.
+    oauth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: /v1/oauth/token
+          scopes:
+            catalog:read: Read products and categories.
+            customers:read: Read customers.
+            orders:read: Read orders.
+            orders:write: Change order status.
+            payments:read: Read payments.
+            payments:write: Report payment status and request payment operations.
+            bulk:read: Read bulk jobs and create exports.
+            bulk:write: Create import jobs.
+            plugins:read: Read plugin registry.
+            plugins:write: Change plugin registry.
+
+  parameters:
+    Cursor: { name: cursor, in: query, schema: { type: string } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+    Sku: { name: sku, in: path, required: true, schema: { type: string, maxLength: 64 } }
+    OrderNumber: { name: orderNumber, in: path, required: true, schema: { type: string } }
+    PaymentId: { name: paymentId, in: path, required: true, schema: { type: string } }
+    JobId: { name: jobId, in: path, required: true, schema: { type: string } }
+    PluginId: { name: pluginId, in: path, required: true, schema: { type: string } }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string, minLength: 8, maxLength: 128 }
+
+  responses:
+    Problem:
+      description: Error (RFC 9457 problem details).
+      content:
+        application/problem+json:
+          schema: { $ref: '../schemas/common/error.json' }
+
+  schemas:
+    Product:
+      type: object
+      required: [sku, name, active]
+      properties:
+        sku: { type: string }
+        parent_sku: { type: [string, 'null'] }
+        active: { type: boolean }
+        name: { $ref: '../schemas/common/localized-string.json' }
+        description: { $ref: '../schemas/common/localized-string.json' }
+        categories: { type: array, items: { type: string } }
+        attributes: { type: object }
+        media:
+          type: array
+          items:
+            type: object
+            properties:
+              url: { type: string, format: uri }
+              position: { type: integer }
+        ean: { type: string }
+        weight_g: { type: integer }
+        tax_class: { type: string }
+        updated_at: { type: string, format: date-time }
+    ProductPage:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/Product' }
+        next_cursor: { type: [string, 'null'] }
+    Category:
+      type: object
+      required: [key, name]
+      properties:
+        key: { type: string }
+        parent_key: { type: [string, 'null'] }
+        name: { $ref: '../schemas/common/localized-string.json' }
+        position: { type: integer }
+    Customer:
+      type: object
+      required: [id, email]
+      properties:
+        id: { type: string }
+        external_id: { type: [string, 'null'] }
+        email: { type: string, format: email }
+        first_name: { type: string }
+        last_name: { type: string }
+        company: { type: string }
+        vat_id: { type: string }
+        customer_group: { type: string }
+        price_list: { type: string }
+        active: { type: boolean }
+        addresses:
+          type: array
+          items: { $ref: '../schemas/common/address.json' }
+    Payment:
+      type: object
+      required: [id, order_number, method, status, amount, captured_amount, refunded_amount]
+      properties:
+        id: { type: string }
+        order_number: { type: string }
+        method: { type: string }
+        provider_plugin: { type: string }
+        provider_reference: { type: [string, 'null'] }
+        status: { $ref: '../schemas/common/payment-status.json' }
+        amount: { $ref: '../schemas/common/money.json' }
+        captured_amount: { $ref: '../schemas/common/money.json' }
+        refunded_amount: { $ref: '../schemas/common/money.json' }
+        transactions:
+          type: array
+          items:
+            type: object
+            required: [type, status, amount, created_at]
+            properties:
+              type: { type: string, enum: [authorize, capture, void, refund] }
+              status: { type: string, enum: [succeeded, pending, failed] }
+              amount: { $ref: '../schemas/common/money.json' }
+              provider_reference: { type: string }
+              created_at: { type: string, format: date-time }
+    PaymentStatusReport:
+      type: object
+      required: [status, provider_reference, occurred_at]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [authorized, captured, partially_captured, refunded, partially_refunded, voided, failed] }
+        amount: { $ref: '../schemas/common/money.json' }
+        provider_reference: { type: string }
+        provider_event_id: { type: string, description: Event ID of the provider webhook (for de-duplication). }
+        occurred_at: { type: string, format: date-time }
+        failure_reason: { type: string }
+    Plugin:
+      type: object
+      required: [id, name, version, state]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        version: { type: string }
+        state: { type: string, enum: [installed, enabled, disabled] }
+        base_url: { type: string, format: uri }
+        manifest: { $ref: '../schemas/plugin/manifest.v1.json' }
+        verified_for: { type: array, items: { type: string }, examples: [['v1']] }
+        queued_events: { type: integer }

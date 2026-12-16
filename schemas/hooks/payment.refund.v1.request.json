@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook payment.refund@1 – request",
+  "description": "Provider. Timeout 5000 ms. Failure mode: always closed. Not part of the checkout budget.",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "payment.refund"
+    },
+    "version": {
+      "const": 1
+    },
+    "payment_id": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "provider_reference": {
+      "type": "string"
+    },
+    "amount": {
+      "$ref": "../common/money.json"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 255
+    }
+  },
+  "required": [
+    "payment_id",
+    "method",
+    "provider_reference",
+    "amount"
+  ],
+  "unevaluatedProperties": false
+}

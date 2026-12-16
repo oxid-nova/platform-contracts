@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event customer.created@1",
+  "description": "Sent after a customer account is created.",
+  "allOf": [
+    {
+      "$ref": "../common/event-envelope.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "customer.created"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "customer": {
+          "$ref": "../common/customer-ref.json"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "customer"
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

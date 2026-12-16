@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook pricing.shipping.rates@1 – response",
+  "type": "object",
+  "properties": {
+    "rates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Amount in the minor unit of the currency (for example, cents)."
+          },
+          "delivery_estimate": {
+            "type": "object",
+            "properties": {
+              "min_days": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_days": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "method",
+          "label",
+          "amount"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "rates"
+  ]
+}

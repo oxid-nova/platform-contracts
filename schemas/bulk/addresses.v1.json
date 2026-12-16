@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "_op": {
+      "type": "string",
+      "enum": [
+        "upsert",
+        "delete"
+      ],
+      "default": "upsert"
+    },
+    "customer_external_id": {
+      "type": "string"
+    },
+    "customer_email": {
+      "type": "string",
+      "format": "email"
+    },
+    "address_key": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "address": {
+      "$ref": "../common/address.json"
+    },
+    "default_billing": {
+      "type": "boolean"
+    },
+    "default_shipping": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "address_key"
+  ],
+  "title": "Bulk record addresses@1",
+  "description": "Customer address, for CSV imports where nested addresses are not possible.",
+  "x-key": [
+    "customer_external_id or customer_email",
+    "address_key"
+  ]
+}

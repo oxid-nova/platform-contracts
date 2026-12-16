@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook checkout.address.validate@1 – request",
+  "description": "Validator. Timeout 300 ms. Fallback: accept.",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "checkout.address.validate"
+    },
+    "version": {
+      "const": 1
+    },
+    "address": {
+      "$ref": "../common/address.json"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "billing",
+        "shipping"
+      ]
+    }
+  },
+  "required": [
+    "address",
+    "type"
+  ],
+  "unevaluatedProperties": false
+}

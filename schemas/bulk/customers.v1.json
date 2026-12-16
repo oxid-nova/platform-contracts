@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "_op": {
+      "type": "string",
+      "enum": [
+        "upsert",
+        "delete"
+      ],
+      "default": "upsert"
+    },
+    "external_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "email": {
+      "type": "string",
+      "format": "email"
+    },
+    "first_name": {
+      "type": "string"
+    },
+    "last_name": {
+      "type": "string"
+    },
+    "company": {
+      "type": "string"
+    },
+    "vat_id": {
+      "type": "string"
+    },
+    "customer_group": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "price_list": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "active": {
+      "type": "boolean"
+    },
+    "addresses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "address_key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+          },
+          "address": {
+            "$ref": "../common/address.json"
+          },
+          "default_billing": {
+            "type": "boolean"
+          },
+          "default_shipping": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "address"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "title": "Bulk record customers@1",
+  "description": "Customer account. One of 'external_id' or 'email' is required. Passwords are never imported.",
+  "x-key": [
+    "external_id",
+    "email"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "external_id"
+      ]
+    },
+    {
+      "required": [
+        "email"
+      ]
+    }
+  ]
+}

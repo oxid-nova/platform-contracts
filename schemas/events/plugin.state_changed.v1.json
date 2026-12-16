@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event plugin.state_changed@1",
+  "description": "Sent after a plugin changes its lifecycle state.",
+  "allOf": [
+    {
+      "$ref": "../common/event-envelope.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "plugin.state_changed"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "plugin_id": {
+          "type": "string"
+        },
+        "previous_state": {
+          "type": "string",
+          "enum": [
+            "none",
+            "installed",
+            "enabled",
+            "disabled"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "installed",
+            "enabled",
+            "disabled",
+            "uninstalled"
+          ]
+        },
+        "changed_by": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "plugin_id",
+        "previous_state",
+        "state"
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

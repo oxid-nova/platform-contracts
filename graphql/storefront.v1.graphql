@@ -1,0 +1,341 @@
+"""
+Storefront GraphQL API v1. Endpoint: /graphql/v1.
+Frozen schema: only additive changes. Removals use @deprecated and need /graphql/v2.
+All amounts are integers in the minor unit of the currency.
+Production: persisted queries only, depth <= 10, complexity limit, no introspection for the public token.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+"Cost of a field for the complexity limit."
+directive @cost(weight: Int!) on FIELD_DEFINITION
+
+scalar DateTime
+scalar Currency
+scalar Locale
+scalar JSON
+
+type Money {
+  amount: Int!
+  currency: Currency!
+}
+
+enum Availability {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+  BACKORDER
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type Media {
+  url: String!
+  alt: String
+  position: Int!
+}
+
+type Attribute {
+  name: String!
+  value: String!
+}
+
+type Product {
+  id: ID!
+  sku: String!
+  slug: String!
+  name: String!
+  description: String
+  media: [Media!]!
+  categories: [Category!]! @cost(weight: 2)
+  attributes: [Attribute!]!
+  variants: [Variant!]! @cost(weight: 5)
+  price(currency: Currency!): Money @cost(weight: 2)
+  availability: Availability!
+}
+
+type Variant {
+  id: ID!
+  sku: String!
+  attributes: [Attribute!]!
+  media: [Media!]!
+  price(currency: Currency!): Money @cost(weight: 2)
+  availability: Availability!
+}
+
+type ProductEdge {
+  cursor: String!
+  node: Product!
+}
+
+type ProductConnection {
+  edges: [ProductEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type FacetValue {
+  value: String!
+  count: Int!
+}
+
+type Facet {
+  name: String!
+  values: [FacetValue!]!
+}
+
+type SearchResult {
+  products: ProductConnection!
+  facets: [Facet!]!
+}
+
+input AttributeFilter {
+  name: String!
+  values: [String!]!
+}
+
+enum ProductSort {
+  RELEVANCE
+  PRICE_ASC
+  PRICE_DESC
+  NEWEST
+  NAME
+}
+
+type Category {
+  id: ID!
+  key: String!
+  slug: String!
+  name: String!
+  parent: Category
+  children: [Category!]! @cost(weight: 2)
+  products(first: Int = 24, after: String, sort: ProductSort = RELEVANCE): ProductConnection! @cost(weight: 10)
+}
+
+type Address {
+  firstName: String
+  lastName: String!
+  company: String
+  street: String!
+  street2: String
+  postalCode: String!
+  city: String!
+  region: String
+  country: String!
+  phone: String
+}
+
+input AddressInput {
+  firstName: String
+  lastName: String!
+  company: String
+  street: String!
+  street2: String
+  postalCode: String!
+  city: String!
+  region: String
+  country: String!
+  phone: String
+}
+
+type CartLineItem {
+  id: ID!
+  sku: String!
+  name: String!
+  quantity: Int!
+  unitPrice: Money!
+  total: Money!
+  media: Media
+}
+
+type Discount {
+  code: String!
+  label: String!
+  amount: Money!
+}
+
+type CartTotals {
+  subtotal: Money!
+  discount: Money!
+  shipping: Money!
+  tax: Money!
+  grandTotal: Money!
+}
+
+type ShippingMethod {
+  code: String!
+  label: String!
+  price: Money!
+  minDays: Int
+  maxDays: Int
+}
+
+type PaymentMethod {
+  code: String!
+  label: String!
+}
+
+type Cart {
+  id: ID!
+  version: Int!
+  currency: Currency!
+  lineItems: [CartLineItem!]!
+  discounts: [Discount!]!
+  voucherCodes: [String!]!
+  billingAddress: Address
+  shippingAddress: Address
+  shippingMethod: ShippingMethod
+  paymentMethod: PaymentMethod
+  totals: CartTotals!
+  "Shipping methods for the current cart (hook pricing.shipping.rates)."
+  availableShippingMethods: [ShippingMethod!]! @cost(weight: 10)
+  "Payment methods for the current cart (hook checkout.payment.methods)."
+  availablePaymentMethods: [PaymentMethod!]! @cost(weight: 10)
+}
+
+enum OrderStatus {
+  PLACED
+  PAYMENT_PENDING
+  COMPLETED
+  CANCELLED
+  SHIPPED
+  CLOSED
+}
+
+type Order {
+  orderNumber: String!
+  createdAt: DateTime!
+  status: OrderStatus!
+  lineItems: [CartLineItem!]!
+  totals: CartTotals!
+  billingAddress: Address!
+  shippingAddress: Address!
+}
+
+type OrderEdge {
+  cursor: String!
+  node: Order!
+}
+
+type OrderConnection {
+  edges: [OrderEdge!]!
+  pageInfo: PageInfo!
+}
+
+type Customer {
+  id: ID!
+  email: String!
+  firstName: String
+  lastName: String
+  addresses: [Address!]!
+  orders(first: Int = 10, after: String): OrderConnection! @cost(weight: 10)
+}
+
+type CmsPage {
+  slug: String!
+  title: String!
+  content: JSON!
+  seoTitle: String
+  seoDescription: String
+}
+
+type NavigationItem {
+  label: String!
+  url: String!
+  children: [NavigationItem!]!
+}
+
+type Query {
+  product(slug: String, sku: String): Product
+  products(first: Int = 24, after: String, category: String, sort: ProductSort = RELEVANCE): ProductConnection! @cost(weight: 10)
+  search(query: String!, filters: [AttributeFilter!], first: Int = 24, after: String, sort: ProductSort = RELEVANCE): SearchResult! @cost(weight: 20)
+  category(slug: String!): Category
+  cart(id: ID!): Cart
+  "Requires a customer token."
+  me: Customer
+  page(slug: String!): CmsPage
+  navigation(key: String!): [NavigationItem!]!
+}
+
+"Business error. Mutations return errors in the result type."
+type UserError {
+  code: String!
+  message: String!
+  field: String
+}
+
+type CartResult {
+  cart: Cart
+  errors: [UserError!]!
+}
+
+enum PaymentNextAction {
+  NONE
+  REDIRECT
+  WAIT
+}
+
+type PlaceOrderResult {
+  order: Order
+  "Payment transaction ID."
+  paymentId: ID
+  nextAction: PaymentNextAction
+  redirectUrl: String
+  errors: [UserError!]!
+}
+
+type CustomerResult {
+  customer: Customer
+  errors: [UserError!]!
+}
+
+type LoginResult {
+  customerToken: String
+  expiresAt: DateTime
+  errors: [UserError!]!
+}
+
+type SimpleResult {
+  success: Boolean!
+  errors: [UserError!]!
+}
+
+input CustomerRegisterInput {
+  email: String!
+  password: String!
+  firstName: String
+  lastName: String!
+}
+
+input CustomerUpdateInput {
+  firstName: String
+  lastName: String
+}
+
+type Mutation {
+  cartCreate(currency: Currency!, locale: Locale): CartResult!
+  cartAddLineItem(cartId: ID!, sku: String!, quantity: Int!): CartResult!
+  cartUpdateLineItem(cartId: ID!, lineItemId: ID!, quantity: Int!): CartResult!
+  cartRemoveLineItem(cartId: ID!, lineItemId: ID!): CartResult!
+  cartApplyVoucher(cartId: ID!, code: String!): CartResult!
+  cartRemoveVoucher(cartId: ID!, code: String!): CartResult!
+
+  checkoutSetAddresses(cartId: ID!, billing: AddressInput!, shipping: AddressInput): CartResult!
+  checkoutSetShippingMethod(cartId: ID!, code: String!): CartResult!
+  checkoutSetPaymentMethod(cartId: ID!, code: String!): CartResult!
+  "Places the order and starts the payment (hook checkout.payment.start)."
+  checkoutPlaceOrder(cartId: ID!, cartVersion: Int!, returnUrl: String!, cancelUrl: String!): PlaceOrderResult!
+
+  customerRegister(input: CustomerRegisterInput!): CustomerResult!
+  customerLogin(email: String!, password: String!): LoginResult!
+  customerLogout: SimpleResult!
+  customerUpdate(input: CustomerUpdateInput!): CustomerResult!
+  customerAddAddress(address: AddressInput!): CustomerResult!
+  customerRemoveAddress(index: Int!): CustomerResult!
+  customerRequestPasswordReset(email: String!): SimpleResult!
+}

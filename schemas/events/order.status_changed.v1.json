@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event order.status_changed@1",
+  "description": "Sent after the status of an order changes.",
+  "allOf": [
+    {
+      "$ref": "../common/event-envelope.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "order.status_changed"
+    },
+    "version": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "properties": {
+        "order_number": {
+          "type": "string"
+        },
+        "previous_status": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "order_number",
+        "previous_status",
+        "status"
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

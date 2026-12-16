@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook checkout.cart.validate@1 – request",
+  "description": "Validator. Timeout 200 ms. Failure mode configurable (default: open).",
+  "allOf": [
+    {
+      "$ref": "../common/hook-request-envelope.json"
+    }
+  ],
+  "properties": {
+    "hook": {
+      "const": "checkout.cart.validate"
+    },
+    "version": {
+      "const": 1
+    },
+    "cart": {
+      "$ref": "../common/hook-cart.json"
+    }
+  },
+  "required": [
+    "cart"
+  ],
+  "unevaluatedProperties": false
+}

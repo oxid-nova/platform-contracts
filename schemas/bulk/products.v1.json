@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "_op": {
+      "type": "string",
+      "enum": [
+        "upsert",
+        "delete"
+      ],
+      "default": "upsert"
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "parent_sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "active": {
+      "type": "boolean"
+    },
+    "name": {
+      "$ref": "../common/localized-string.json"
+    },
+    "description": {
+      "$ref": "../common/localized-string.json"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "alt": {
+            "$ref": "../common/localized-string.json"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "url"
+        ]
+      }
+    },
+    "ean": {
+      "type": "string",
+      "pattern": "^[0-9]{8,14}$"
+    },
+    "weight_g": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tax_class": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "seo_slug": {
+      "$ref": "../common/localized-string.json"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "sku"
+  ],
+  "title": "Bulk record products@1",
+  "description": "Product or variant. 'name' is required when the product is new (validated by the platform, not by the schema).",
+  "x-key": [
+    "sku"
+  ]
+}

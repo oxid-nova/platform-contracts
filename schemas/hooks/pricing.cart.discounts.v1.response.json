@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook pricing.cart.discounts@1 – response",
+  "type": "object",
+  "properties": {
+    "discounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Amount in the minor unit of the currency (for example, cents)."
+          },
+          "applies_to": {
+            "oneOf": [
+              {
+                "const": "cart"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "line item id"
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "label",
+          "amount",
+          "applies_to"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "discounts"
+  ]
+}

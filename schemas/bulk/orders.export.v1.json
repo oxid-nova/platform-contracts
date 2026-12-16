@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "../common/order.json",
+  "title": "Bulk export record orders@1",
+  "description": "One order for each NDJSON line. In CSV, one line item for each row; order fields repeat."
+}

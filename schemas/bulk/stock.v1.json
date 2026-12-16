@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "_op": {
+      "type": "string",
+      "enum": [
+        "upsert",
+        "delete"
+      ],
+      "default": "upsert"
+    },
+    "sku": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "warehouse": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+      "default": "default"
+    },
+    "quantity": {
+      "type": "integer"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "set",
+        "delta"
+      ],
+      "default": "set"
+    },
+    "restock_date": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "sku",
+    "quantity"
+  ],
+  "title": "Bulk record stock@1",
+  "description": "Stock level for one SKU in one warehouse.",
+  "x-key": [
+    "sku",
+    "warehouse"
+  ]
+}
