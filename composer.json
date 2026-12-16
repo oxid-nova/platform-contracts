@@ -18,6 +18,9 @@
         "symfony/yaml": "^8.2",
         "webonyx/graphql-php": "^15.53"
     },
+    "bin": [
+        "bin/schema-compatibility"
+    ],
     "autoload": {
         "psr-4": {
             "OxidNova\\PlatformContracts\\": "src/"
