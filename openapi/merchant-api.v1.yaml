@@ -519,6 +519,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plugin' }
+        '404': { $ref: '#/components/responses/Problem' }
     delete:
       tags: [plugins]
       operationId: uninstallPlugin
@@ -528,13 +529,14 @@ paths:
         - $ref: '#/components/parameters/PluginId'
       responses:
         '204': { description: Uninstalled. }
+        '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
 
   /plugins/{pluginId}/enable:
     post:
       tags: [plugins]
       operationId: enablePlugin
-      summary: Enable a plugin on the live system.
+      summary: Enable a plugin on the live system. Refused (409) if the state of the plugin does not permit it.
       security: [{ mTLS: [], oauth: ['plugins:write'] }]
       parameters:
         - $ref: '#/components/parameters/PluginId'
@@ -544,12 +546,14 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plugin' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
 
   /plugins/{pluginId}/disable:
     post:
       tags: [plugins]
       operationId: disablePlugin
-      summary: Disable a plugin on the live system.
+      summary: Disable a plugin on the live system. Refused (409) if the state of the plugin does not permit it.
       security: [{ mTLS: [], oauth: ['plugins:write'] }]
       parameters:
         - $ref: '#/components/parameters/PluginId'
@@ -559,6 +563,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plugin' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
 
   /health:
     get:

@@ -2,6 +2,12 @@
 
 All changes of `oxid-nova/platform-contracts` that ship. Versions follow semantic versioning.
 
+## 1.2.0 — 2026-12-17
+
+- `openapi/merchant-api.v1.yaml`: `enablePlugin` and `disablePlugin` declare the response 409 (the state of the
+  plugin does not permit the change). `getPlugin`, `enablePlugin`, `disablePlugin` and `uninstallPlugin` declare
+  the response 404 (no plugin with this ID). Both are problem details. A new response is a compatible change.
+
 ## 1.1.0 — 2026-12-17
 
 - `OxidNova\PlatformContracts\Api\MerchantApi`: a PHP reader of the OpenAPI file. It gives each operation with

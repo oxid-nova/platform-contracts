@@ -8,6 +8,7 @@ use OxidNova\PlatformContracts\Api\ContractMismatch;
 use OxidNova\PlatformContracts\Api\MerchantApi;
 use OxidNova\PlatformContracts\Api\SchemaError;
 use OxidNova\PlatformContracts\Tests\Support\Contracts;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -117,6 +118,31 @@ final class MerchantApiTest extends TestCase
 
         self::assertSame([], MerchantApi::version1()->responseErrors('createToken', 401, $problem));
         self::assertNotSame([], MerchantApi::version1()->responseErrors('createToken', 401, ['status' => 'no']));
+    }
+
+    /**
+     * A state change that the plugin state machine refuses is a conflict (section 9.6.2).
+     */
+    #[DataProvider('refusalsOfPluginOperations')]
+    public function testPluginOperationDeclaresItsRefusalAsProblemDetails(string $operationId, int $status): void
+    {
+        $problem = ['type' => 'about:blank', 'title' => 'Refused', 'status' => $status];
+
+        self::assertSame([], MerchantApi::version1()->responseErrors($operationId, $status, $problem));
+        self::assertNotSame([], MerchantApi::version1()->responseErrors($operationId, $status, ['status' => 'no']));
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function refusalsOfPluginOperations(): iterable
+    {
+        yield 'enable: conflict' => ['enablePlugin', 409];
+        yield 'disable: conflict' => ['disablePlugin', 409];
+        yield 'uninstall: conflict' => ['uninstallPlugin', 409];
+        foreach (['getPlugin', 'enablePlugin', 'disablePlugin', 'uninstallPlugin'] as $operationId) {
+            yield $operationId . ': unknown plugin' => [$operationId, 404];
+        }
     }
 
     public function testStatusThatTheOperationDoesNotDeclareIsAMismatch(): void
