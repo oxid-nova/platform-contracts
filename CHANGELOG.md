@@ -2,6 +2,14 @@
 
 All changes of `oxid-nova/platform-contracts` that ship. Versions follow semantic versioning.
 
+## 1.1.0 — 2026-12-17
+
+- `OxidNova\PlatformContracts\Api\MerchantApi`: a PHP reader of the OpenAPI file. It gives each operation with
+  its security requirement (client certificate, token, scopes), names the scopes of the contract, and checks a request or a response against the
+  schema of its operation. The kernel uses it for scope enforcement; the tests of other packages use it to
+  check responses. The contract files do not change.
+- `opis/json-schema` and `symfony/yaml` are now requirements of the package, not development requirements.
+
 ## 1.0.0 — 2026-12-16
 
 - The contracts of version 1: `openapi/merchant-api.v1.yaml`, `graphql/storefront.v1.graphql` and 57 JSON Schemas
