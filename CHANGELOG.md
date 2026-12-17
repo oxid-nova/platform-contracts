@@ -2,7 +2,7 @@
 
 All changes of `oxid-nova/platform-contracts` that ship. Versions follow semantic versioning.
 
-## 1.1.0 — 2026-12-16
+## 1.1.0 — 2026-12-17
 
 - `OxidNova\PlatformContracts\Api\MerchantApi`: a PHP reader of the OpenAPI file. It gives each operation with
   its security requirement (client certificate, token, scopes), names the scopes of the contract, and checks a request or a response against the
