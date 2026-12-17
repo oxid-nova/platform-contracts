@@ -493,8 +493,13 @@ paths:
               required: [name, version, base_url, manifest]
               additionalProperties: false
               properties:
-                name: { type: string, examples: ['acme/erp-connector'] }
-                version: { type: string }
+                name:
+                  type: string
+                  examples: ['acme/erp-connector']
+                  description: At most 190 characters. The platform refuses a longer name with status 422.
+                version:
+                  type: string
+                  description: At most 64 characters. The platform refuses a longer version with status 422.
                 base_url: { type: string, format: uri, description: Private URL of the merchant application for hooks. }
                 manifest: { $ref: '../schemas/plugin/manifest.v1.json' }
       responses:

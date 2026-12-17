@@ -7,7 +7,7 @@ on:
 
 jobs:
   gate:
-    uses: oxid-nova/quality/.github/workflows/gate.yml@tools-2
+    uses: oxid-nova/quality/.github/workflows/gate.yml@tools-3
 
   # Only in this package: no breaking change in a released contract version.
   contracts-breaking:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # the check compares with the newest release tag
-      - uses: oxid-nova/quality/.github/actions/tools-image@tools-2
+      - uses: oxid-nova/quality/.github/actions/tools-image@tools-3
         with:
           php-version: '8.4'
       - run: ./bin/contracts-breaking.sh
