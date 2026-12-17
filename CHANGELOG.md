@@ -2,6 +2,15 @@
 
 All changes of `oxid-nova/platform-contracts` that ship. Versions follow semantic versioning.
 
+## 1.3.0 — 2026-12-17
+
+- OpenAPI `registerPlugin`: the descriptions of `name` and `version` state the limits of the platform (190 and 64
+  characters; a longer value is refused with 422). `maxLength` is not added: in a released request schema it is
+  a breaking change. It belongs to the next major version of the file.
+- `bin/contracts-breaking` fails with `Status: NO RELEASE TAG` when the clone has no release tag. Before, it
+  reported `NO BREAKING CHANGE` without a comparison.
+- The package uses the tools image `tools-3`.
+
 ## 1.2.0 — 2026-12-17
 
 - `openapi/merchant-api.v1.yaml`: `enablePlugin` and `disablePlugin` declare the response 409 (the state of the

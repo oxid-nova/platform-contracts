@@ -15,16 +15,17 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class PluginRegistrationLimitsTest extends TestCase
 {
+    private const array REQUEST_BODY = ['paths', '/plugins', 'post', 'requestBody', 'content', 'application/json'];
+
     #[DataProvider('limits')]
     public function testRegistrationFieldStatesItsLimit(string $field, string $limit): void
     {
-        $document = Yaml::parseFile(dirname(__DIR__, 2) . '/openapi/merchant-api.v1.yaml');
-        self::assertIsArray($document);
-        $properties = $document['paths']['/plugins']['post']['requestBody']['content']['application/json']['schema']
-            ['properties'] ?? null;
-        self::assertIsArray($properties);
-
-        $description = $properties[$field]['description'] ?? '';
+        $node = Yaml::parseFile(dirname(__DIR__, 2) . '/openapi/merchant-api.v1.yaml');
+        foreach ([...self::REQUEST_BODY, 'schema', 'properties', $field, 'description'] as $key) {
+            self::assertIsArray($node);
+            $node = $node[$key] ?? null;
+        }
+        $description = $node;
 
         self::assertIsString($description);
         self::assertStringContainsString($limit . ' characters', $description);
