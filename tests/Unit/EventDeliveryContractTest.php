@@ -4,63 +4,92 @@ declare(strict_types=1);
 
 namespace OxidNova\PlatformContracts\Tests\Unit;
 
+use OxidNova\PlatformContracts\Api\MerchantApi;
+use OxidNova\PlatformContracts\Api\SchemaError;
 use OxidNova\PlatformContracts\Tests\Support\Contracts;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * The delivery of an event to a merchant application is a contract (owner decisions 2026-12-18): the
- * address is in the manifest, the request is a webhook of the OpenAPI file, and the health response
+ * address is in the registration, the request is a webhook of the OpenAPI file, and the health response
  * reports the delivery.
  */
 final class EventDeliveryContractTest extends TestCase
 {
     private const string MANIFEST = Contracts::BASE_URI . 'schemas/plugin/manifest.v1.json';
 
-    public function testManifestNamesThePathThatReceivesEvents(): void
+    public function testRegistrationNamesThePathThatReceivesEvents(): void
     {
-        $manifest = (object) ['api' => 'v1', 'events' => ['order.created@1'], 'events_endpoint' => '/events'];
+        $api = MerchantApi::version1();
 
-        self::assertSame('', Contracts::violations($manifest, self::MANIFEST));
+        self::assertSame([], $api->requestErrors('registerPlugin', 'application/json', self::registration('/events')));
     }
 
     public function testEventsEndpointIsAPath(): void
     {
-        $manifest = (object) ['api' => 'v1', 'events_endpoint' => 'https://merchant.example/events'];
+        $registration = self::registration('https://merchant.example/events');
+        $errors = MerchantApi::version1()->requestErrors('registerPlugin', 'application/json', $registration);
 
-        self::assertNotSame('', Contracts::violations($manifest, self::MANIFEST));
+        $pointers = array_map(static fn (SchemaError $error): string => $error->pointer, $errors);
+
+        self::assertSame(['/events_endpoint'], $pointers);
     }
 
-    public function testManifestWithoutEventsEndpointStaysValid(): void
+    public function testPluginResponseNamesThePath(): void
     {
-        $manifest = (object) ['api' => 'v1', 'events' => ['order.created@1']];
+        $properties = ['components', 'schemas', 'Plugin', 'properties'];
+        $plugin = self::node(Contracts::document(Contracts::OPENAPI), $properties);
 
-        self::assertSame('', Contracts::violations($manifest, self::MANIFEST));
+        self::assertObjectHasProperty('events_endpoint', $plugin);
+    }
+
+    /**
+     * The manifest is closed and the platform returns it in each plugin response: a new field in it is a
+     * breaking change (owner decision 2026-12-18).
+     */
+    public function testTheManifestDoesNotHoldTheAddress(): void
+    {
+        $manifest = (object) ['api' => 'v1', 'events_endpoint' => '/events'];
+
+        self::assertNotSame('', Contracts::violations($manifest, self::MANIFEST));
     }
 
     public function testDeliveryRequestIsAWebhookWithTheEventEnvelopeAndASignature(): void
     {
         $delivery = self::node(Contracts::document(Contracts::OPENAPI), ['webhooks', 'eventDelivery', 'post']);
         $body = self::node($delivery, ['requestBody', 'content', 'application/json', 'schema']);
-        $headers = [];
+        $signature = null;
         foreach ((array) ($delivery->parameters ?? []) as $parameter) {
             self::assertInstanceOf(stdClass::class, $parameter);
-            $headers[(string) $parameter->name] = $parameter;
+            $signature = ($parameter->name ?? null) === 'X-Platform-Signature' ? $parameter : $signature;
         }
 
         self::assertSame('../schemas/common/event-envelope.json', $body->{'$ref'} ?? null);
-        self::assertArrayHasKey('X-Platform-Signature', $headers);
-        self::assertTrue($headers['X-Platform-Signature']->required ?? null);
-        self::assertSame('^sha256=[0-9a-f]{64}$', $headers['X-Platform-Signature']->schema->pattern ?? null);
+        self::assertInstanceOf(stdClass::class, $signature);
+        self::assertTrue($signature->required ?? null);
+        self::assertSame('^sha256=[0-9a-f]{64}$', self::node($signature, ['schema'])->pattern ?? null);
         self::assertObjectHasProperty('2XX', self::node($delivery, ['responses']));
     }
 
     public function testHealthResponseReportsTheDelivery(): void
     {
         $response = ['paths', '/health', 'get', 'responses', '200', 'content', 'application/json', 'schema'];
-        $delivery = self::node(Contracts::document(Contracts::OPENAPI), [...$response, 'properties', 'delivery']);
+        $path = [...$response, 'properties', 'delivery', 'properties'];
+        $metrics = self::node(Contracts::document(Contracts::OPENAPI), $path);
 
-        self::assertSame(['lag_seconds', 'dead_events'], array_keys(get_object_vars($delivery->properties)));
+        self::assertSame(['lag_seconds', 'dead_events'], array_keys(get_object_vars($metrics)));
+    }
+
+    private static function registration(string $eventsEndpoint): stdClass
+    {
+        return (object) [
+            'name' => 'acme/erp-connector',
+            'version' => '1.0.0',
+            'base_url' => 'https://merchant.internal:8443',
+            'events_endpoint' => $eventsEndpoint,
+            'manifest' => (object) ['api' => 'v1', 'events' => ['order.created@1']],
+        ];
     }
 
     /**

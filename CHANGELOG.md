@@ -2,6 +2,21 @@
 
 All changes of `oxid-nova/platform-contracts` that ship. Versions follow semantic versioning.
 
+## 1.4.0 — 2026-12-18
+
+- `openapi/merchant-api.v1.yaml`: `registerPlugin` and the schema `Plugin` have the new optional field
+  `events_endpoint`, the path in the merchant application that receives the events. The platform refuses a
+  registration with `events` in the manifest and without `events_endpoint` with status 422. The field is not in
+  the manifest: the manifest schema is closed and the platform returns the manifest in each plugin response, so
+  a new manifest field is a breaking change (owner decision 2026-12-18).
+- `openapi/merchant-api.v1.yaml`: the delivery of an event is the webhook `eventDelivery` (operation
+  `deliverEvent`): a POST with the event envelope as the body and the header `X-Platform-Signature`
+  (`sha256=` and the HMAC-SHA256 of the body in hexadecimal form). A status from 200 to 299 accepts the event.
+- `openapi/merchant-api.v1.yaml`: the health response has the new object `delivery` (`lag_seconds`,
+  `dead_events`).
+- `OxidNova\PlatformContracts\Event\EventCatalog::names()`: each event of the contract as `<name>@<version>`.
+  The kernel uses it to refuse a subscription to an unknown event.
+
 ## 1.3.0 — 2026-12-17
 
 - OpenAPI `registerPlugin`: the descriptions of `name` and `version` state the limits of the platform (190 and 64

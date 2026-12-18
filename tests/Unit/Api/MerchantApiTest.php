@@ -28,11 +28,16 @@ final class MerchantApiTest extends TestCase
         ],
     ];
 
-    public function testEachOperationOfTheFileIsKnown(): void
+    public function testEachOperationOfThePathsIsKnown(): void
     {
-        $file = (string) file_get_contents(Contracts::root() . '/' . Contracts::OPENAPI);
+        $paths = json_encode(Contracts::document(Contracts::OPENAPI)->paths, JSON_THROW_ON_ERROR);
 
-        self::assertCount(substr_count($file, 'operationId:'), MerchantApi::version1()->operations());
+        self::assertCount(substr_count($paths, '"operationId":'), MerchantApi::version1()->operations());
+    }
+
+    public function testAWebhookIsNotAnOperationOfTheApi(): void
+    {
+        self::assertArrayNotHasKey('deliverEvent', MerchantApi::version1()->operations());
     }
 
     public function testOperationWithoutSecurityNeedsNoCertificateAndNoToken(): void
