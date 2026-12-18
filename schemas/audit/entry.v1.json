@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Audit log entry",
+  "description": "One API call of a client, or one change that the operator made to a client with a command of the runtime. Identifiers only: no request body, no token value, no certificate.",
+  "type": "object",
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "description": "The value of the response header X-Request-Id of the call."
+    },
+    "client_id": {
+      "type": ["string", "null"],
+      "description": "The API client: the caller, or the client that the operator changed. Null when the platform did not know the caller."
+    },
+    "token_id": {
+      "type": ["string", "null"],
+      "description": "The identifier of the access token, not its value."
+    },
+    "operation": {
+      "type": ["string", "null"],
+      "description": "The operationId of the contract, or the name of the command of the operator (for example client:disable). Null for a request to no operation."
+    },
+    "plugin_id": {
+      "type": ["string", "null"],
+      "description": "The plugin that the call names in its path."
+    },
+    "status": {
+      "type": "integer",
+      "description": "The HTTP status of the response. 0 for a command of the operator."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "request_id",
+    "status",
+    "occurred_at"
+  ]
+}

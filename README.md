@@ -13,6 +13,7 @@ schemas/events/<event>.v<n>.json    Event messages (envelope + payload)
 schemas/hooks/<hook>.v<n>.request.json / .response.json
 schemas/bulk/<entity>.v<n>.json     One NDJSON line / one CSV row (after column mapping)
 schemas/plugin/manifest.v1.json     composer.json "extra.platform" of a merchant module
+schemas/audit/entry.v1.json         One NDJSON line of the audit log export
 ```
 
 Rules:

@@ -62,7 +62,9 @@ paths:
                   token_type: { const: Bearer }
                   expires_in: { type: integer }
                   scope: { type: string }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
 
   /products:
     get:
@@ -82,6 +84,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProductPage'
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         default: { $ref: '#/components/responses/Problem' }
 
   /products/{sku}:
@@ -98,6 +103,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Product' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
   /categories:
@@ -122,6 +130,9 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Category' }
                   next_cursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
 
   /customers/{customerId}:
     get:
@@ -137,6 +148,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Customer' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
   /orders:
@@ -163,6 +177,9 @@ paths:
                     type: array
                     items: { $ref: '../schemas/common/order.json' }
                   next_cursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
 
   /orders/{orderNumber}:
     get:
@@ -178,6 +195,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '../schemas/common/order.json' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
   /orders/{orderNumber}/status:
@@ -211,7 +231,12 @@ paths:
           content:
             application/json:
               schema: { $ref: '../schemas/common/order.json' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
 
   /payments/{paymentId}:
     get:
@@ -227,6 +252,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Payment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
   /payments/{paymentId}/transactions:
@@ -252,7 +280,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Payment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
 
   /payments/{paymentId}/capture:
@@ -278,7 +310,12 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Payment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
 
   /payments/{paymentId}/void:
@@ -296,7 +333,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Payment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
 
   /payments/{paymentId}/refund:
@@ -325,7 +366,12 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Payment' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
 
   /bulk/{entity}/jobs:
@@ -370,6 +416,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '../schemas/bulk/job.v1.json' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
 
@@ -399,6 +448,10 @@ paths:
           content:
             application/json:
               schema: { $ref: '../schemas/bulk/job.v1.json' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
 
   /bulk/jobs/{jobId}:
     get:
@@ -414,6 +467,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '../schemas/bulk/job.v1.json' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
 
   /bulk/jobs/{jobId}/errors:
@@ -430,6 +486,9 @@ paths:
           content:
             application/x-ndjson:
               schema: { $ref: '../schemas/bulk/error-report-line.v1.json' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
 
   /bulk/jobs/{jobId}/changed-ids:
     get:
@@ -459,6 +518,9 @@ paths:
                         key: { type: string }
                         op: { type: string, enum: [created, updated, deleted] }
                   next_cursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
 
   /plugins:
     get:
@@ -478,6 +540,9 @@ paths:
                   data:
                     type: array
                     items: { $ref: '#/components/schemas/Plugin' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
     post:
       tags: [plugins]
       operationId: registerPlugin
@@ -516,6 +581,10 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plugin' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
 
   /plugins/{pluginId}:
@@ -532,6 +601,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plugin' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
     delete:
       tags: [plugins]
@@ -540,10 +612,15 @@ paths:
       security: [{ mTLS: [], oauth: ['plugins:write'] }]
       parameters:
         - $ref: '#/components/parameters/PluginId'
+        - $ref: '#/components/parameters/IdempotencyKey'
       responses:
         '204': { description: Uninstalled. }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
 
   /plugins/{pluginId}/enable:
     post:
@@ -553,31 +630,73 @@ paths:
       security: [{ mTLS: [], oauth: ['plugins:write'] }]
       parameters:
         - $ref: '#/components/parameters/PluginId'
+        - $ref: '#/components/parameters/IdempotencyKey'
       responses:
         '200':
           description: Enabled.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plugin' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
 
   /plugins/{pluginId}/disable:
     post:
       tags: [plugins]
       operationId: disablePlugin
-      summary: Disable a plugin on the live system. Refused (409) if the state of the plugin does not permit it.
+      summary: Disable a plugin on the live system. Refused (409) if the state of the plugin does not permit it, or if the plugin is the only handler of a closed hook.
       security: [{ mTLS: [], oauth: ['plugins:write'] }]
       parameters:
         - $ref: '#/components/parameters/PluginId'
+        - $ref: '#/components/parameters/IdempotencyKey'
       responses:
         '200':
           description: Disabled.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Plugin' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+
+  /audit-log:
+    get:
+      tags: [system]
+      operationId: exportAuditLog
+      summary: Export the audit log (NDJSON), oldest entry first.
+      description: |
+        The platform records each API call of a client (identifiers only: no body, no token value, no
+        certificate) and keeps an entry for 400 days. One call returns at most `limit` entries. While the
+        response has the header `X-Next-Cursor`, send its value as `cursor` to get the next entries.
+      security: [{ mTLS: [], oauth: ['audit:read'] }]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: since
+          in: query
+          description: Only entries at or after this time.
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Audit entries, one JSON object for each line.
+          headers:
+            X-Next-Cursor:
+              description: Cursor of the next entries. The header is absent after the newest entry.
+              schema: { type: string }
+          content:
+            application/x-ndjson:
+              schema: { $ref: '../schemas/audit/entry.v1.json' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
 
   /health:
     get:
@@ -667,6 +786,7 @@ components:
             bulk:write: Create import jobs.
             plugins:read: Read plugin registry.
             plugins:write: Change plugin registry.
+            audit:read: Export the audit log.
 
   parameters:
     Cursor: { name: cursor, in: query, schema: { type: string } }
