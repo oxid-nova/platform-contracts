@@ -2,6 +2,18 @@
 
 All changes of `oxid-nova/platform-contracts` that ship. Versions follow semantic versioning.
 
+## 1.5.0 — 2026-12-18
+
+- `openapi/merchant-api.v1.yaml`: each operation with a client certificate declares the responses 400 and 401,
+  and each operation with a scope also 403. The platform gave these answers before; now a client can read them
+  from the contract. The body is a problem details object.
+- `openapi/merchant-api.v1.yaml`: `enablePlugin`, `disablePlugin` and `uninstallPlugin` accept the optional
+  header `Idempotency-Key`.
+- `openapi/merchant-api.v1.yaml`: the new operation `exportAuditLog` (`GET /audit-log`, new scope `audit:read`)
+  returns the audit log as NDJSON, oldest entry first, in pages (`cursor`, `limit`, response header
+  `X-Next-Cursor`), with the optional filter `since`. The platform keeps an entry for 400 days.
+- `schemas/audit/entry.v1.json`: one line of the export.
+
 ## 1.4.0 — 2026-12-18
 
 - `openapi/merchant-api.v1.yaml`: `registerPlugin` and the schema `Plugin` have the new optional field

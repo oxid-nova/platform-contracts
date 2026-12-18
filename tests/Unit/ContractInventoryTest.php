@@ -62,6 +62,7 @@ final class ContractInventoryTest extends TestCase
     public static function contractFiles(): array
     {
         $paths = ['openapi/merchant-api.v1.yaml', 'graphql/storefront.v1.graphql', 'schemas/plugin/manifest.v1.json'];
+        $paths[] = 'schemas/audit/entry.v1.json';
         foreach (self::SHARED_TYPES as $name) {
             $paths[] = 'schemas/common/' . $name . '.json';
         }

@@ -62,6 +62,7 @@ final class SchemaOpennessTest extends TestCase
     {
         return str_starts_with($path, 'schemas/common/')
             || str_starts_with($path, 'schemas/events/')
+            || str_starts_with($path, 'schemas/audit/')
             || str_ends_with($path, '.request.json')
             || in_array($path, self::SENT_BULK_SCHEMAS, true);
     }
