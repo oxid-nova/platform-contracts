@@ -14,6 +14,9 @@ All changes of `oxid-nova/platform-contracts` that ship. Versions follow semanti
   `X-Next-Cursor`), with the optional filter `since`. The platform keeps an entry for 400 days.
 - `schemas/audit/entry.v1.json`: one line of the export. A change that the operator made to a client with a
   command of the runtime is a line too: `operation` is the name of the command and `status` is 0.
+- Each operation with a request body declares 413 (the body is above the limit of the platform, 1 MiB). Each
+  operation with the header `Idempotency-Key` declares 422 (the key is not valid, or it belongs to another
+  request). `disablePlugin` names the refusal for the only handler of a closed hook.
 
 ## 1.4.0 — 2026-12-18
 

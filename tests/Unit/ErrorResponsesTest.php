@@ -92,7 +92,6 @@ final class ErrorResponsesTest extends TestCase
 
         self::assertGreaterThan(25, count($operations));
         self::assertSame([], $operations['getHealth'][0]);
-        self::assertSame([400, 401], $operations['createToken'][0]);
         self::assertSame([400, 401, 403, 422], $operations['enablePlugin'][0]);
         self::assertSame([400, 401, 403, 413, 422], $operations['registerPlugin'][0]);
         self::assertSame([400, 401, 413], $operations['createToken'][0]);
