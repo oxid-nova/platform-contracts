@@ -56,6 +56,24 @@ final class AuditExportTest extends TestCase
         self::assertSame([], MerchantApi::version1()->responseErrors('exportAuditLog', 200, $entry));
     }
 
+    /**
+     * A change of the operator is no API call: the operation is the name of the command, the status is 0.
+     */
+    public function testEntryOfAnOperatorCommandIsValid(): void
+    {
+        $entry = (object) [
+            'request_id' => bin2hex(random_bytes(16)),
+            'client_id' => 'erp',
+            'token_id' => null,
+            'operation' => 'client:disable',
+            'plugin_id' => null,
+            'status' => 0,
+            'occurred_at' => '2026-12-18T10:00:00+00:00',
+        ];
+
+        self::assertSame([], MerchantApi::version1()->responseErrors('exportAuditLog', 200, $entry));
+    }
+
     public function testEntryWithoutATimeIsNotValid(): void
     {
         $entry = (object) ['request_id' => bin2hex(random_bytes(16)), 'status' => 200];

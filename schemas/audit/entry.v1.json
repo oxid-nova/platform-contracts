@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Audit log entry",
-  "description": "One API call of a client. Identifiers only: no request body, no token value, no certificate.",
+  "description": "One API call of a client, or one change that the operator made to a client with a command of the runtime. Identifiers only: no request body, no token value, no certificate.",
   "type": "object",
   "properties": {
     "request_id": {
@@ -10,7 +10,7 @@
     },
     "client_id": {
       "type": ["string", "null"],
-      "description": "The API client. Null when the platform did not know the caller."
+      "description": "The API client: the caller, or the client that the operator changed. Null when the platform did not know the caller."
     },
     "token_id": {
       "type": ["string", "null"],
@@ -18,7 +18,7 @@
     },
     "operation": {
       "type": ["string", "null"],
-      "description": "The operationId of the contract. Null for a request to no operation."
+      "description": "The operationId of the contract, or the name of the command of the operator (for example client:disable). Null for a request to no operation."
     },
     "plugin_id": {
       "type": ["string", "null"],
@@ -26,7 +26,7 @@
     },
     "status": {
       "type": "integer",
-      "description": "The HTTP status of the response."
+      "description": "The HTTP status of the response. 0 for a command of the operator."
     },
     "occurred_at": {
       "type": "string",
