@@ -27,6 +27,7 @@ tags:
   - name: payments
   - name: bulk
   - name: plugins
+  - name: events
   - name: system
 
 paths:
@@ -500,7 +501,14 @@ paths:
                 version:
                   type: string
                   description: At most 64 characters. The platform refuses a longer version with status 422.
-                base_url: { type: string, format: uri, description: Private URL of the merchant application for hooks. }
+                base_url: { type: string, format: uri, description: Private URL of the merchant application for hooks and events. }
+                events_endpoint:
+                  type: string
+                  pattern: '^/'
+                  description: >-
+                    Path in the merchant application that receives the events (webhook `eventDelivery`). The
+                    platform refuses a registration with `events` in the manifest and without this field with
+                    status 422.
                 manifest: { $ref: '../schemas/plugin/manifest.v1.json' }
       responses:
         '201':
@@ -596,6 +604,47 @@ paths:
                       transport: { type: string, enum: [doctrine, amqp] }
                       lag_seconds: { type: number }
                       rate_per_minute: { type: number }
+                  delivery:
+                    type: object
+                    description: Delivery of events to the enabled plugins.
+                    properties:
+                      lag_seconds:
+                        type: number
+                        description: Age of the oldest event that waits for an enabled plugin. 0 without such an event.
+                      dead_events:
+                        type: integer
+                        description: Events that the platform stopped to send after the maximum number of retries.
+
+webhooks:
+  eventDelivery:
+    post:
+      tags: [events]
+      operationId: deliverEvent
+      summary: The platform sends one event to the merchant application of a subscribed, enabled plugin.
+      description: |
+        The address is `base_url` and `events_endpoint` of the plugin registration. The platform presents its
+        certificate (mutual TLS) and signs the request body with the signing key of the plugin.
+        - The platform sends the events of one plugin one at a time, in the order in which they occurred.
+        - A status from 200 to 299 means "accepted". Each other status, and no answer in 5 seconds, means "not
+          accepted": the platform sends the event again later, and it does not send the next event before.
+        - An event can arrive two times. The receiver ignores an event `id` that it processed before.
+      security: []
+      parameters:
+        - name: X-Platform-Signature
+          in: header
+          required: true
+          description: HMAC-SHA256 of the request body with the signing key of the plugin, in hexadecimal form.
+          schema: { type: string, pattern: '^sha256=[0-9a-f]{64}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '../schemas/common/event-envelope.json' }
+      responses:
+        '2XX':
+          description: The merchant application accepted the event.
+        default:
+          description: The merchant application did not accept the event. The platform sends it again.
 
 components:
   securitySchemes:
@@ -740,6 +789,7 @@ components:
         version: { type: string }
         state: { type: string, enum: [installed, enabled, disabled] }
         base_url: { type: string, format: uri }
+        events_endpoint: { type: string, description: Path in the merchant application that receives the events. }
         manifest: { $ref: '../schemas/plugin/manifest.v1.json' }
         verified_for: { type: array, items: { type: string }, examples: [['v1']] }
         queued_events: { type: integer }
