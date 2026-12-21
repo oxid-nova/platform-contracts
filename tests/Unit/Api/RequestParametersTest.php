@@ -9,6 +9,7 @@ use OxidNova\PlatformContracts\Api\SchemaError;
 use OxidNova\PlatformContracts\Tests\Support\Contracts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
  * The check of the path and query parameters of a request against the parameters that the contract
@@ -104,9 +105,11 @@ final class RequestParametersTest extends TestCase
      */
     public function testContractDeclaresParametersAtTheOperationsOnly(): void
     {
-        $paths = get_object_vars(Contracts::document(Contracts::OPENAPI)->paths);
+        $paths = Contracts::document(Contracts::OPENAPI)->paths;
+        self::assertInstanceOf(stdClass::class, $paths);
 
-        foreach ($paths as $path => $item) {
+        foreach (get_object_vars($paths) as $path => $item) {
+            self::assertInstanceOf(stdClass::class, $item);
             self::assertObjectNotHasProperty('parameters', $item, $path);
         }
     }

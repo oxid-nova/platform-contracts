@@ -99,6 +99,33 @@ final class MerchantApi
     }
 
     /**
+     * Checks the path and query parameters of a request. A parameter comes as a text; the schema of the
+     * contract gives its type. A parameter that the contract does not name is not checked.
+     *
+     * @param array<string, string> $path
+     * @param array<string, string> $query
+     *
+     * @return list<SchemaError> one for each parameter that breaks the contract; the pointer is its name
+     */
+    public function parameterErrors(string $operationId, array $path, array $query): array
+    {
+        $given = ['path' => $path, 'query' => $query];
+        $list = $this->operationPointer($operationId) . '/parameters';
+        $errors = [];
+        foreach (array_keys((array) $this->find($list)) as $index) {
+            $pointer = $this->followReference($list . '/' . $index);
+            $parameter = RequestParameter::fromContract($this->node($pointer));
+            $text = $given[$parameter->place][$parameter->name] ?? null;
+            $schema = $this->file . '#' . $pointer . '/schema';
+            $found = $text === null ? [] : $this->errors($parameter->typed($text), $schema);
+            $message = $text === null ? $parameter->errorWhenAbsent() : ($found[0]->message ?? null);
+            $errors[] = $message === null ? null : new SchemaError($parameter->name, $message);
+        }
+
+        return array_values(array_filter($errors));
+    }
+
+    /**
      * @param mixed $body the decoded response body
      *
      * @return list<SchemaError> empty when the body agrees with the schema of the status, or of "default"
@@ -221,7 +248,11 @@ final class MerchantApi
         $node = $this->document;
         foreach (array_slice(explode('/', $pointer), 1) as $segment) {
             $key = str_replace(['~1', '~0'], ['/', '~'], $segment);
-            $node = $node instanceof stdClass ? ($node->{$key} ?? null) : null;
+            $node = match (true) {
+                $node instanceof stdClass => $node->{$key} ?? null,
+                is_array($node) => $node[$key] ?? null,
+                default => null,
+            };
         }
 
         return $node;
