@@ -2,6 +2,12 @@
 
 All changes of `oxid-nova/platform-contracts` that ship. Versions follow semantic versioning.
 
+## 1.6.0 — unreleased
+
+- `Api\MerchantApi::parameterErrors()`: the check of the path and query parameters of a request against the
+  parameters that the contract declares for the operation. The contract files do not change: each operation
+  with a parameter declares 400 since 1.5.0.
+
 ## 1.5.0 — 2026-12-18
 
 - `openapi/merchant-api.v1.yaml`: each operation with a client certificate declares the responses 400 and 401,
